@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0f">
 <title>Climax · Cinefied</title>
+<script src="core/analytics.js?v=1.0.0"></script>
+<script src="core/stats.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -75,7 +77,7 @@
   <section class="gs" id="s-play">
     <div class="fill" id="fill"></div>
     <button class="stop" type="button" id="stopBtn" aria-label="Stop"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <div class="lbl">NAME MOVIES FROM</div>
+    <div class="lbl">NAME</div>
     <div id="cat"></div>
     <div class="lbl">No repeats. Keep it moving!</div>
   </section>
@@ -103,13 +105,39 @@
 
   // ═════════════ CATEGORIES (edit here) ═════════════
   const CATS = [
-    'Mahesh Babu movies', 'Prabhas movies', 'Allu Arjun movies', 'N. T. Rama Rao Jr. movies',
-    'Ram Charan movies', 'Pawan Kalyan movies', 'Chiranjeevi movies', 'Balakrishna movies',
-    'Nani movies', 'Vijay Deverakonda movies', 'Nagarjuna movies', 'Venkatesh movies',
-    'S. S. Rajamouli movies', 'Trivikram Srinivas movies', 'Sukumar movies',
-    'Samantha movies', 'Anushka Shetty movies', 'Pooja Hegde movies',
-    'Movies with music by Devi Sri Prasad', 'Movies with music by Thaman',
-    'Telugu movies with a one-word title', 'Telugu movies that are sequels or have a part 2'
+    'Mahesh Babu movies', 'Prabhas movies', 'Allu Arjun movies', 'N. T. Rama Rao Jr. movies', 'Ram Charan movies',
+    'Pawan Kalyan movies', 'Chiranjeevi movies', 'Balakrishna movies', 'Nani movies', 'Vijay Deverakonda movies',
+    'Nagarjuna movies', 'Venkatesh movies', 'Ravi Teja movies', 'Ram Pothineni movies', 'Rajinikanth movies',
+    'Samantha movies', 'Anushka Shetty movies', 'Pooja Hegde movies', 'Kajal Aggarwal movies',
+    'S. S. Rajamouli movies', 'Trivikram Srinivas movies', 'Sukumar movies', 'Puri Jagannadh movies',
+    'Koratala Siva movies', 'Movies with music by Devi Sri Prasad', 'Movies with music by Thaman',
+    'Movies with music by M. M. Keeravani', 'Movies with music by Mani Sharma', 'Brahmanandam movies',
+    'Prakash Raj movies', 'Movies where the hero is a police officer', 'Movies where the hero plays a double role',
+    'Movies where the hero is a student', 'Movies where the hero is a gangster or don',
+    'Movies where the hero is a soldier', 'Movies where the hero is from a village',
+    "Movies where the hero is a rich man's son", 'Movies where the hero is a thief or con man',
+    'Movies with a love triangle', 'Movies with a revenge story', 'Movies about friendship',
+    'Movies about a father and son', 'Movies with a strong mother sentiment', 'Movies about brothers or sisters',
+    'Movies with a big joint family', 'Movies with a wedding at the centre of the story',
+    'Movies about politics or elections', 'Movies about farmers', 'Movies with a court case',
+    'Movies with a heist or robbery', 'Movies with a kidnapping', 'Movies with a ghost',
+    'Movies where a child is an important character', 'Movies set in a college', 'Movies with a village backdrop',
+    'Movies set in Hyderabad', 'Movies set mostly abroad', 'Movies with the sea or a beach in the story',
+    'Movies with a twist ending', 'Movies with a sad ending', 'Movies with a big flashback',
+    'Movies with an interval twist', 'Movies with a famous villain', 'Horror comedies', 'Thrillers',
+    'Love stories', 'Family entertainers', 'Out-and-out comedies', 'Period or historical movies',
+    'Mythological movies', 'Biopics', 'Spy or secret agent movies', 'Sci-fi or fantasy movies', 'Sports movies',
+    'Pan-India movies', 'Sankranti releases', 'Movies that got re-released in theatres', 'Small-budget hits',
+    'Big-budget flops', "A hero's first movie", 'Multi-starrers', 'Movies with a cameo by a big star',
+    'Telugu remakes of other-language movies', 'Telugu movies remade in Hindi', 'Tamil movies dubbed in Telugu',
+    'Telugu movies with a one-word title', 'Movies with an English title',
+    "Movies whose title is the hero's name in the film", 'Movies where the hero hides his real identity',
+    'Faction movies', 'Movies about two families fighting', 'Movies about chasing a dream',
+    'Movies with a road trip', 'Movies with a social message', 'Movies about corruption',
+    "Movies where the villain is from the hero's own family", 'Movies about the film industry',
+    'Movies where the heroine is the main lead',
+    'Movies where the hero is an orphan',
+    'Iconic Telugu movie characters', 'Iconic Telugu movie songs', 'Iconic Telugu movie dialogues'
   ];
   // fuse length range in seconds (add ?fuse=3 to the address to test with a 3 second fuse)
   const FQ = parseFloat(new URLSearchParams(location.search).get('fuse'));
@@ -225,7 +253,7 @@
       el('rect', { x: -9, y: -3.4, width: 18, height: 6.8, rx: 3.4, fill: 'var(--accent)' }, pill);
       el('text', { class: 'd', 'text-anchor': 'middle', y: 1.6, 'font-size': 4.6, fill: '#fff', 'letter-spacing': .3 }, pill, 'START');
       const cat = el('g', { opacity: 0 }, ph.cnt);
-      el('text', { class: 'm', 'text-anchor': 'middle', y: -12, 'font-size': 1.9, fill: '#8a8aa6', 'letter-spacing': .3 }, cat, 'NAME MOVIES FROM');
+      el('text', { class: 'm', 'text-anchor': 'middle', y: -12, 'font-size': 1.9, fill: '#8a8aa6', 'letter-spacing': .3 }, cat, 'NAME');
       const lines = wrap('Mahesh Babu movies', 9).map(s => el('text', { class: 'd', 'text-anchor': 'middle', fill: '#14141c' }, cat, s.toUpperCase()));
       const chip = Chip(svg), tap = Ripple(svg);
       const boom = el('g', { opacity: 0 }, svg);
