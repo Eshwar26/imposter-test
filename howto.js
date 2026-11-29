@@ -26,7 +26,7 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const HOLD = 2500;   // ms each step stays on its last frame before moving on
 (function style() {
   const css = `.ht-pause{position:absolute;top:10px;right:10px;z-index:3;width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;padding:0}
-    .ht-pause svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+    .ht-pause svg{position:static;inset:auto;width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
     .ht-paused .ht-pause{background:var(--c);border-color:var(--c);color:#fff}.ht-paused .ht-pause svg{fill:currentColor}
     .ht-paused .ht-prog i b{opacity:.55}`;
   const el = document.createElement('style'); el.textContent = css; document.head.appendChild(el);
