@@ -243,6 +243,7 @@
   .switch.on{background:color-mix(in srgb,var(--accent) 30%,var(--surface2))}
   .switch.on::after{transform:translateX(18px);background:var(--accent)}
   .foot{text-align:center;font-size:10.5px;color:var(--muted);letter-spacing:1px;margin:22px 0 4px}
+  .sig{text-align:center;font-size:10.5px;color:var(--muted);opacity:.65;letter-spacing:.5px;margin:2px 0 6px}
 
   /* profile: picture, buttons, streak, top games */
   .avwrap{position:relative;border:0;background:none;cursor:pointer;padding:0;color:inherit}
@@ -538,6 +539,7 @@
       <button class="setting red" type="button" id="delBtn"><span>Delete account<small>Removes your username, streaks and stats</small></span></button>
     </div>
     <p class="foot">CINEFIED · BY AFTERHOUR CLUB · v0.4</p>
+    <p class="sig">// built out of boredom. for the squad.</p>
   </div>
 </div>
 
@@ -1118,7 +1120,7 @@
     if (ME.username && await C.pullDaily().catch(() => false)) drawDaily();   // a new phone: Daily history comes back
     friendsMode();
     C.alerts({ say, openFriends: () => showTab('friends') });
-    if (location.hash === '#friends') { history.replaceState(null, '', location.pathname); showTab('friends'); }
+    if (location.hash === '#friends' || location.hash === '#profile') { const t = location.hash.slice(1); history.replaceState(null, '', location.pathname); showTab(t); }
   }).catch(() => { if (!ME.username) showPick(); say("You seem to be offline"); });
 
   // ── Profile ──
