@@ -399,9 +399,21 @@
   .sp-fly span{color:var(--accent)}
   body.splashing .top .brand{visibility:hidden}
 
-  /* ═════ Game page: the tapped card expands into it ═════ */
-  .expander{position:fixed;z-index:30;overflow:hidden;pointer-events:none;
-            background:radial-gradient(110% 80% at 0% 0%, color-mix(in srgb,var(--c) 30%,transparent), transparent 70%),var(--surface2)}
+  /* ═════ Opening a game: the card grows with the clapperboard on it, the board claps, the game opens ═════ */
+  .expander{position:fixed;z-index:70;overflow:hidden;pointer-events:none;
+            background:radial-gradient(110% 80% at 50% 35%, color-mix(in srgb,var(--c) 30%,transparent), transparent 70%),var(--surface2)}
+  .ex-rig{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+  .ex-rig.shk{animation:sprig .4s cubic-bezier(.3,.6,.4,1)}
+  .ex-clap{width:210px;flex:none;filter:drop-shadow(0 18px 30px rgba(0,0,0,.4))}
+  .ex-arm,.ex-top{height:30px;border:2px solid #141418;border-radius:3px;background:repeating-linear-gradient(-55deg,#f2f2f2 0 16px,#141418 16px 32px)}
+  .ex-arm{transform-origin:5px 26px;transform:rotate(-28deg);transition:transform .13s cubic-bezier(.7,0,1,.6)}
+  .ex-arm.snap{transform:rotate(0)}
+  .ex-top{margin-top:3px}
+  .ex-body{background:#1b1b20;border:2px solid #2c2c36;border-radius:0 0 6px 6px;padding:14px 14px 12px;text-align:center;color:#e8e8f0}
+  .ex-name{font-family:var(--display);font-size:34px;letter-spacing:2px;line-height:1;white-space:nowrap;overflow:hidden}
+  .ex-line{height:3px;border-radius:2px;background:var(--c);width:70%;margin:10px auto 9px}
+  .ex-meta{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9.5px;letter-spacing:2px;color:#7070a0}
+  .ex-meta b{color:#e8e8f0;font-weight:500}
   @media (prefers-reduced-motion:reduce){.sp-rig.shk,.sp-icon.bump{animation:none}.sp .word i,.sp .by,.sp-arm{transition-duration:.01s}}
 </style>
 </head>
@@ -530,7 +542,7 @@
           <button data-t="system">System</button><button data-t="light">Light</button><button data-t="dark">Dark</button>
         </div>
       </div>
-      <div class="setting"><span>Sound<small>The intro sound</small></span><button class="switch on" id="sound" type="button" aria-label="Sound" aria-pressed="true"></button></div>
+      <div class="setting"><span>Sound<small>The clap when a game opens</small></span><button class="switch on" id="sound" type="button" aria-label="Sound" aria-pressed="true"></button></div>
       <div class="setting" id="notifRow" hidden><span>Notifications<small>Friend requests, invites and join requests</small></span><button class="switch on" id="notif" type="button" aria-label="Notifications" aria-pressed="true"></button></div>
       <div class="setting" id="acctRow" hidden><span>Account<small class="mail" id="acctMail"></small></span></div>
       <button class="setting" type="button" onclick="location.href='about.html'"><span>About Afterhour Club</span><span class="chev">›</span></button>
@@ -1220,20 +1232,40 @@
   if (seen) $('sp').classList.add('lit','gone');
   else { document.body.classList.add('splashing'); try { sessionStorage.setItem('cf_intro', '1'); } catch(e) {} audio(); playSplash(); }
 
-  // ═════ Games: tap a card → it grows to fill the screen, then the game's page opens ═════
+  // ═════ Games: tap a card → it grows with the clapperboard on it, the board claps ("Action!"), the game opens ═════
   let opening = false;
+  // the take number on the slate: games opened in this visit
+  function takeNo(){ let n = 1; try { n = (+sessionStorage.getItem('cf_take') || 0) + 1; sessionStorage.setItem('cf_take', n); } catch(e) {} return n; }
   function openGame(name, fromEl){
     if (opening) return; opening = true;
     clearTimeout(timer);
+    const page = PAGE[name];
+    // start loading the game page now, so it is ready by the time the board claps
+    const pf = document.createElement('link'); pf.rel = 'prefetch'; pf.href = page; document.head.appendChild(pf);
+    if (reduceMotion) { location.href = page; return; }
+    audio();   // this tap is what lets the phone play the clap
     const r = fromEl.getBoundingClientRect(), radius = getComputedStyle(fromEl).borderRadius;
     const ex = document.createElement('div'); ex.className = 'expander'; ex.style.setProperty('--c', COLOR[name]);
+    ex.innerHTML = `<div class="ex-rig"><div class="ex-clap"><div class="ex-arm"></div><div class="ex-top"></div>
+      <div class="ex-body"><div class="ex-name">${esc(name.toUpperCase())}</div><div class="ex-line"></div>
+      <div class="ex-meta"><span>TAKE <b>${takeNo()}</b></span><span>CINEFIED</span></div></div></div></div>`;
     Object.assign(ex.style, {left:r.left+'px', top:r.top+'px', width:r.width+'px', height:r.height+'px', borderRadius:radius});
     document.body.appendChild(ex);
-    const d = reduceMotion ? 1 : 420;
+    const rig = ex.firstElementChild, board = rig.firstElementChild, arm = board.firstElementChild, nm = ex.querySelector('.ex-name');
+    // long names (Dialogue Detective) shrink to fit the slate
+    let fs = 34; while (nm.scrollWidth > nm.clientWidth + 1 && fs > 18) { fs -= 2; nm.style.fontSize = fs + 'px'; }
+    const s0 = Math.min(.55, r.width / 240).toFixed(3), D = 520, E = 'cubic-bezier(.32,.72,0,1)';
+    // 1. the card grows to fill the screen, the board grows with it
     ex.animate([
       {left:r.left+'px', top:r.top+'px', width:r.width+'px', height:r.height+'px', borderRadius:radius},
       {left:'0px', top:'0px', width:innerWidth+'px', height:innerHeight+'px', borderRadius:'0px'}],
-      {duration:d, easing:'cubic-bezier(.32,.72,0,1)', fill:'forwards'}).onfinish = () => { location.href = PAGE[name]; };
+      {duration:D, easing:E, fill:'forwards'});
+    board.animate([{transform:`scale(${s0})`}, {transform:'scale(1)'}], {duration:D, easing:E, fill:'forwards'});
+    // 2. as it lands, the arm snaps down: clap + a small shake
+    setTimeout(() => arm.classList.add('snap'), D - 50);
+    setTimeout(() => { spClap(1); rig.classList.add('shk'); }, D + 80);
+    // 3. cut to the game (the phone keeps this frame on screen until the game page is drawn)
+    setTimeout(() => { location.href = page; }, D + 300);
   }
   // coming back from a game (the back button): clear the grown card and carry on
   window.addEventListener('pageshow', () => {
