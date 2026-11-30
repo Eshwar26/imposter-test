@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0f">
+<meta name="robots" content="noindex">
+<title>Page not found · Cinefied</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/core/core.css?v=0.2.3">
+<style>
+  html,body{height:100%}
+  .lost{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+  /* clapperboard logo, same as About */
+  .icon{width:76px;margin-bottom:22px}
+  .arm,.top{height:13px;border:1.5px solid #141418;border-radius:2px;background:repeating-linear-gradient(-55deg,#f2f2f2 0 7px,#141418 7px 14px)}
+  .arm{transform-origin:3px 11px;transform:rotate(-24deg);animation:clap 3s ease-in-out infinite}
+  @keyframes clap{0%,60%,100%{transform:rotate(-24deg)}66%{transform:rotate(0)}72%{transform:rotate(-24deg)}78%{transform:rotate(0)}86%{transform:rotate(-24deg)}}
+  @media (prefers-reduced-motion:reduce){.arm{animation:none}}
+  .top{margin-top:2px}
+  .body{height:46px;background:#1b1b20;border:1.5px solid #2c2c36;border-radius:0 0 4px 4px;display:grid;place-items:center}
+  .body b{width:36px;height:3px;background:#ff3f3f;border-radius:2px;box-shadow:0 8px 0 #3a3a46,0 -8px 0 #3a3a46}
+  .code{font-family:var(--display);font-size:96px;letter-spacing:6px;line-height:1;color:var(--accent)}
+  .lost p{font-size:13px;line-height:1.7;color:var(--muted);margin-top:8px;max-width:290px}
+  .home{margin-top:26px;font-family:var(--display);font-size:20px;letter-spacing:2px;text-decoration:none;
+        color:#fff;background:var(--accent);padding:12px 32px;border-radius:12px}
+</style>
+</head>
+<body>
+<main class="lost">
+  <div class="icon" aria-hidden="true"><div class="arm"></div><div class="top"></div><div class="body"><b></b></div></div>
+  <div class="code">404</div>
+  <p>The page you're looking for isn't here. Maybe the link is old, or a letter went missing.</p>
+  <a class="home" href="/">BACK TO HOME</a>
+</main>
+<script>
+  try {
+    const p = localStorage.getItem('cf_theme') || 'system';
+    document.documentElement.dataset.theme = p === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : p;
+  } catch (e) {}
+</script>
+</body>
+</html>
