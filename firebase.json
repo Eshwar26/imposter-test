@@ -5,6 +5,7 @@
   ],
   "hosting": {
     "public": "public",
+    "cleanUrls": true,
     "ignore": ["firebase.json", "**/.*"],
     "headers": [ { "source": "**", "headers": [ { "key": "Cache-Control", "value": "no-cache" } ] } ]
   }
