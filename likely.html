@@ -67,7 +67,7 @@
   .track .nm{position:relative;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .track .vs{position:relative;margin-left:auto;display:flex;padding-right:6px}
   .track .vs i{width:clamp(16px,2.6dvh,20px);height:clamp(16px,2.6dvh,20px);border-radius:50%;margin-left:-5px;display:grid;place-items:center;font-style:normal;font-family:var(--display);
-               font-size:10px;color:var(--bg);box-shadow:0 0 0 2px var(--surface)}
+               font-size:10px;color:var(--bg);box-shadow:0 0 0 2px var(--surface);overflow:hidden}
   .vbar .n{font-family:var(--display);font-size:clamp(18px,3dvh,22px);min-width:18px;text-align:right}
   .vbar.zero{opacity:.45}
   .bars.many{gap:4px}
@@ -185,7 +185,12 @@
   const isMe = u => V && u === V.me;
   const online = () => V.players.filter(p => p.online !== false);
   const secret = () => (V.room.settings || {}).votes === 'Secret';
-  const av = (u, cls) => `<span class="pfp${cls ? ' ' + cls : ''}" style="--pc:${isMe(u) ? 'linear-gradient(135deg,var(--accent),var(--accent2))' : UI.avColor(u)}">${UI.initial(nameOf(u))}</span>`;
+  // a player's picture (their photo, colour and icon, or letter), from their seat in the room
+  const pic = u => {
+    const a = C.avatar((P(u) || {}).av, nameOf(u));
+    return { bg: a.bg || (isMe(u) ? 'linear-gradient(135deg,var(--accent),var(--accent2))' : UI.avColor(u)), html: a.html };
+  };
+  const av = (u, cls) => { const a = pic(u); return `<span class="pfp${cls ? ' ' + cls : ''}" style="--pc:${a.bg}">${a.html}</span>`; };
   const voteOf = u => { const v = P(u) && P(u).vote; const pre = (st().qn || 1) + ':'; return v && v.startsWith(pre) ? v.slice(pre.length) : null; };
 
   function show(id) {
@@ -243,7 +248,7 @@
       $('g-res').classList.toggle('many', order.length > 6);
       $('bars').innerHTML = order.map(u => {
         const n = tally[u].length, pct = total ? n / total * 100 : 0;
-        const vs = hide ? '' : `<span class="vs">${tally[u].map(v => `<i style="background:${isMe(v) ? 'var(--accent2)' : UI.avColor(v)}" title="${esc(nameOf(v))}">${UI.initial(nameOf(v))}</i>`).join('')}</span>`;
+        const vs = hide ? '' : `<span class="vs">${tally[u].map(v => `<i style="background:${pic(v).bg}" title="${esc(nameOf(v))}">${pic(v).html}</i>`).join('')}</span>`;
         return `<div class="vbar${tops.includes(u) ? ' top' : ''}${n ? '' : ' zero'}">${av(u)}<div class="track"><div class="fill" style="width:0" data-w="${pct}"></div><span class="nm">${isMe(u) ? 'You' : esc(nameOf(u))}</span>${vs}</div><span class="n">${n}</span></div>`;
       }).join('');
       requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('#bars .fill').forEach(x => { x.style.width = x.dataset.w + '%'; })));
