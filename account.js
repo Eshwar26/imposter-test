@@ -1,15 +1,17 @@
-/* Cinefied accounts · usernames, picture, delete (v0.2.0)
+/* Cinefied accounts · usernames, picture, delete (v0.3.0)
    Only the server writes users/ and usernames/, so two players can never
    get the same name and the 30-day rename rule can't be skipped.
 
-     users/{uid}       = { username, createdAt, renamedAt, av }   av = picture, e.g. "1:clapper" (colour : icon)
+     users/{uid}       = { username, createdAt, renamedAt, av }   av = picture, e.g. "1:clapper" (colour : icon), or "g" (Google photo)
      usernames/{name}  = uid        (who owns each name; names are lowercase)
+     photo/{uid}       = the Google photo's path on lh3.googleusercontent.com. Only the player and their friends can read it,
+                         so strangers (friend search, the public leaderboard) see a clapperboard instead.
 
    Actions (called from core.js through the "account" function):
      claim  { name }   first username for this player
      rename { name }   change it, once every 30 days
      drop              a guest gives up its profile before switching to a Google account
-     av     { av }     set the profile picture
+     av     { av }     set the profile picture; "g" = your Google photo (taken from your Google sign-in, refreshed each time)
      delete            delete the account: profile, username, stats and the sign-in itself */
 'use strict';
 
@@ -21,7 +23,10 @@ const RESERVED = new Set(['admin', 'cinefied', 'midnightlabs', 'midnight_labs', 
 const AV_COLORS = 8;
 const AV_ICONS = ['letter', 'clapper', 'reel', 'popcorn', 'camera', 'ticket', 'mic', 'mask', 'star', 'megaphone'];
 
-function makeAccount({ db, now, isGuest, deleteUser }) {
+const PHOTO_HOST = 'https://lh3.googleusercontent.com/';
+const PHOTO_RE = /^[A-Za-z0-9_\-\/=.]{10,180}$/;
+
+function makeAccount({ db, now, isGuest, deleteUser, photoOf }) {
   const clean = n => String(n || '').trim().toLowerCase();
   const check = name => {
     if (!NAME_RE.test(name)) return 'bad_name';
@@ -64,18 +69,34 @@ function makeAccount({ db, now, isGuest, deleteUser }) {
   async function drop(uid) {
     if (!(await isGuest(uid))) return { ok: false, error: 'not_guest' };
     const me = await db.get(`users/${uid}`);
-    const up = { [`users/${uid}`]: null };
+    const up = { [`users/${uid}`]: null, [`photo/${uid}`]: null };
     if (me && me.username && (await db.get(`usernames/${me.username}`)) === uid) up[`usernames/${me.username}`] = null;
     await db.update(up);
     return { ok: true };
   }
 
+  // The Google photo comes from the player's own Google sign-in, never from the phone, so nobody can set someone else's picture.
+  async function googlePhoto(uid) {
+    let url = '';
+    try { url = String((photoOf && (await photoOf(uid))) || ''); } catch (e) { url = ''; }
+    if (url.indexOf(PHOTO_HOST) !== 0) return null;
+    const path = url.slice(PHOTO_HOST.length).replace(/=s\d+(-c)?$/, '') + '=s128-c';   // a 128px square
+    return PHOTO_RE.test(path) ? path : null;
+  }
+
   async function setAv(uid, data) {
-    const m = /^(\d):([a-z]+)$/.exec(String(data.av || ''));
-    if (!m || +m[1] >= AV_COLORS || !AV_ICONS.includes(m[2])) return { ok: false, error: 'bad_av' };
+    const av = String(data.av || '');
     const me = await db.get(`users/${uid}`);
     if (!me || !me.username) return { ok: false, error: 'no_name' };
-    await db.update({ [`users/${uid}/av`]: m[0] });
+    if (av === 'g') {
+      const path = await googlePhoto(uid);
+      if (!path) return { ok: false, error: 'no_photo' };
+      await db.update({ [`users/${uid}/av`]: 'g', [`photo/${uid}`]: path });
+      return { ok: true, av: 'g', photo: path };
+    }
+    const m = /^(\d):([a-z]+)$/.exec(av);
+    if (!m || +m[1] >= AV_COLORS || !AV_ICONS.includes(m[2])) return { ok: false, error: 'bad_av' };
+    await db.update({ [`users/${uid}/av`]: m[0], [`photo/${uid}`]: null });
     return { ok: true, av: m[0] };
   }
 
@@ -83,7 +104,8 @@ function makeAccount({ db, now, isGuest, deleteUser }) {
   async function remove(uid) {
     const me = await db.get(`users/${uid}`);
     const up = { [`users/${uid}`]: null, [`stats/${uid}`]: null, [`requests/${uid}`]: null, [`sent/${uid}`]: null,
-                 [`blocks/${uid}`]: null, [`inbox/${uid}`]: null, [`presence/${uid}`]: null, [`roomOf/${uid}`]: null, [`friends/${uid}`]: null };
+                 [`blocks/${uid}`]: null, [`inbox/${uid}`]: null, [`presence/${uid}`]: null, [`roomOf/${uid}`]: null, [`friends/${uid}`]: null,
+                 [`photo/${uid}`]: null };
     // take this player off every friend's list, and drop the requests they sent
     const fr = (await db.get(`friends/${uid}`)) || {}, out = (await db.get(`sent/${uid}`)) || {};
     Object.keys(fr).forEach(f => { up[`friends/${f}/${uid}`] = null; });
