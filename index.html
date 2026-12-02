@@ -635,6 +635,7 @@
 
   // ═════════════ GAMES (edit here) ═════════════
   // Shelves grouped by how you play. p = the game's page, m = the line under its name.
+  // k = a second card for a game already on another shelf (opens the same page on another tab).
   const SHELVES = [
     { title:'Play together', note:'each on own phone', color:'var(--accent)', games:[
       {n:'Imposter',m:'Find the odd one out',p:'imposter.html'},
@@ -657,6 +658,7 @@
       {n:'Clue Pool',m:'Guess by clues',p:'cluepool.html'},
       {n:"Director's Cut",m:'Guess the director',p:'directorscut.html'},
       {n:'Questions Only',m:'Speak only in questions',p:'questions.html'},
+      {n:"Who's More Likely",k:'likely-one',m:'Point at your friends',p:'likely.html?mode=one'},
     ]},
     { title:'Solo', note:'just you', color:'var(--blue)', games:[
       {n:'Higher or Lower',m:'Beat your best run',p:'higherlower.html'},
@@ -664,8 +666,8 @@
       {n:'Hangman',m:'Guess the title',p:'hangman.html'},
     ]},
   ];
-  const PAGE = {}, COLOR = {};
-  SHELVES.forEach(s => s.games.forEach(g => { PAGE[g.n] = g.p; COLOR[g.n] = s.color; }));
+  const PAGE = {}, COLOR = {}, TITLE = {};
+  SHELVES.forEach(s => s.games.forEach(g => { const k = g.k || g.n; PAGE[k] = g.p; COLOR[k] = s.color; TITLE[k] = g.n; }));
 
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const $ = id => document.getElementById(id);
@@ -675,7 +677,7 @@
       <div class="shelf-head"><h2><i></i>${esc(s.title)}</h2><span>${esc(s.note)}</span></div>
       <div class="row${s.games.length<=2?' fit':''}">
         ${s.games.map(g => `
-          <button class="card" type="button" data-game="${esc(g.n)}">
+          <button class="card" type="button" data-game="${esc(g.k || g.n)}">
             <span class="big" aria-hidden="true">${esc(g.n.replace(/[^A-Za-z]/g,'')[0])}</span>
             <span class="top-part"><span class="name">${esc(g.n)}</span></span>
             <span class="stub"><span class="meta">${esc(g.m)}</span></span>
@@ -957,7 +959,7 @@
 
   // ── stats: Daily streak and games played (from the account) ──
   const GAME_NAME = {};
-  SHELVES.forEach(sh => sh.games.forEach(g => { GAME_NAME[g.p.replace('.html', '').replace(/[^a-z]/g, '')] = [g.n, sh.color]; }));
+  SHELVES.forEach(sh => sh.games.forEach(g => { if (!g.k) GAME_NAME[g.p.replace('.html', '').replace(/[^a-z]/g, '')] = [g.n, sh.color]; }));
   async function drawStats(){
     if (!ME.username) return;
     let S; try { S = await C.getStats(); } catch (e) { return; }
@@ -1249,7 +1251,7 @@
     const r = fromEl.getBoundingClientRect(), radius = getComputedStyle(fromEl).borderRadius;
     const ex = document.createElement('div'); ex.className = 'expander'; ex.style.setProperty('--c', COLOR[name]);
     ex.innerHTML = `<div class="ex-rig"><div class="ex-clap"><div class="ex-arm"></div><div class="ex-top"></div>
-      <div class="ex-body"><div class="ex-name">${esc(name.toUpperCase())}</div><div class="ex-line"></div>
+      <div class="ex-body"><div class="ex-name">${esc((TITLE[name] || name).toUpperCase())}</div><div class="ex-line"></div>
       <div class="ex-meta"><span>TAKE <b>${takeNo()}</b></span><span>CINEFIED</span></div></div></div></div>`;
     Object.assign(ex.style, {left:r.left+'px', top:r.top+'px', width:r.width+'px', height:r.height+'px', borderRadius:radius});
     document.body.appendChild(ex);
