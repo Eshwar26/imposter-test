@@ -1,4 +1,4 @@
-/* Cinefied · Higher or Lower weekly leaderboard · v1.0.0
+/* Cinefied · Higher or Lower weekly leaderboard · v1.0.1
    action 'start'  → a new run: a seed the page builds its rounds from (one live run per player)
    action 'finish' → the page sends which movie was tapped each round; the run is played again here
                      with holrun.js and, if it checks out, the score goes on this week's board.
@@ -54,7 +54,8 @@ function makeHol({ db, now, seed }) {
     const ever = everTxn.committed ? score : ((await db.get(`hol/me/${uid}/best`)) || 0);
 
     const order = rankOf(board), i = order.indexOf(uid);
-    const above = i > 0 ? board[order[i - 1]] : null;
+    let above = i > 0 ? Object.assign({}, board[order[i - 1]]) : null;
+    if (above) { const au = await db.get(`users/${order[i - 1]}/username`); if (au) above.n = au; }   // their name now, not when they scored
     return {
       ok: true, score, wk, newWeek, newEver: everTxn.committed && score > 0, ever,
       week: i >= 0 ? board[uid].s : 0,
