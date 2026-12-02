@@ -556,10 +556,10 @@
         el('rect', { x: 14, y: Y(i), width: 28, height: 26, rx: 6, fill: c }, svg);
         el('text', { class: 'd', 'text-anchor': 'middle', x: 28, y: Y(i) + 18, 'font-size': 16, fill: '#16161f' }, svg, t);
       });
-      const names = ['Prabhas', 'Mahesh', 'Nani', 'Ravi Teja'];
+      const names = ['Magadheera', 'Pokiri', 'Athadu', 'Eega'];
       const pool = [[58, 196], [130, 196], [196, 196], [262, 196]];
       // where each name ends up: [tier, x]
-      const dest = [[0, 82], [1, 82], [2, 82], [3, 82]];
+      const dest = [[0, 100], [1, 82], [2, 82], [2, 170]];
       const chips = names.map(() => Chip(svg));
       const fing = el('circle', { r: 7, opacity: 0 }, svg);
       const pl = el('g', {}, svg), P = [[100, 228, 'R', 0], [160, 228, 'S', 1], [220, 228, 'B', 2]].map(([x, y, l, i]) => Player(pl, x, y, l, COLORS[i]));
@@ -573,8 +573,8 @@
         if (s === 0) {
           names.forEach((n, i) => chips[i].set(n, pool[i][0], pool[i][1], pop(u, 300 + i * 250)));
         } else if (s === 1) {
-          // R drags Prabhas to S, S drags Mahesh to A, B drags Nani to B and Ravi Teja to C; then S moves Nani up to A
-          const plan = [[0, 0, 0, 200], [1, 1, 1, 1100], [2, 2, 2, 2000], [3, 3, 2, 2700]];
+          // R drags Magadheera to S, S drags Pokiri to A, B drags Athadu and Eega to B; then S moves Athadu up to A
+          const plan = [[0, 0, 0, 200], [1, 1, 1, 1100], [2, 2, 2, 2000], [3, 2, 2, 2700]];
           plan.forEach(([i, tier, who, a]) => {
             const k = pr(u, a, 700), p = place(i, k, pool[i], at(i, tier));
             if (k > 0 && k < 1) { op(fing, 1); fing.setAttribute('cx', p[0] - 26); fing.setAttribute('cy', p[1] + 6); fing.setAttribute('fill', COLORS[who]); P[who].set({ ring: 1 }); }
@@ -582,18 +582,18 @@
           if (u > 3500) {
             const k = pr(u, 4100, 700), from = at(2, 2), to = [160, Y(1) + 13];
             const p = place(2, k, from, to);
-            say.set('Nani is A tier!', 230, 196, pop(u, 3500)); P[1].set({ ring: 1 });
+            say.set('Athadu is A tier!', 230, 196, pop(u, 3500)); P[1].set({ ring: 1 });
             if (k > 0 && k < 1) { op(fing, 1); fing.setAttribute('cx', p[0] - 26); fing.setAttribute('cy', p[1] + 6); fing.setAttribute('fill', COLORS[1]); }
           }
         } else {
-          [[0, 0, 82], [1, 1, 82], [2, 1, 160], [3, 3, 82]].forEach(([i, t, x]) => chips[i].set(names[i], x, Y(t) + 13, 1));
+          [[0, 0, 100], [1, 1, 82], [2, 1, 160], [3, 2, 170]].forEach(([i, t, x]) => chips[i].set(names[i], x, Y(t) + 13, 1));
           if (s === 2) {
             P.forEach((p, i) => { if (u > 300 + i * 600) { p.set({ ring: 1, ringC: 'var(--green)' }); done[i].set('DONE', p.x, 200, pop(u, 300 + i * 600), 'ok'); } });
-            if (u > 2300) stamp.set('FINAL', 236, 106, 34, 'var(--accent2)', { s: pop(u, 2300), maxW: 120 });
+            if (u > 2300) stamp.set('FINAL', 236, 150, 34, 'var(--accent2)', { s: pop(u, 2300), maxW: 120 });
           } else {
             const v = ['APPROVE', 'APPROVE', 'RATIO'];
             P.forEach((p, i) => { if (u > 300 + i * 500) { votes[i].set(v[i], p.x, 200, pop(u, 300 + i * 500), v[i] === 'RATIO' ? 'acc' : 'ok'); p.set({ ring: 1, ringC: v[i] === 'RATIO' ? 'var(--accent)' : 'var(--green)' }); } });
-            if (u > 2000) stamp.set('APPROVED', 236, 106, 34, 'var(--green)', { s: pop(u, 2000), maxW: 120 });
+            if (u > 2000) stamp.set('APPROVED', 236, 150, 34, 'var(--green)', { s: pop(u, 2000), maxW: 120 });
           }
         }
       };
@@ -626,8 +626,8 @@
         el('rect', { x: 20, y: Y(i), width: 26, height: 23, rx: 6, fill: c }, board);
         el('text', { class: 'd', 'text-anchor': 'middle', x: 33, y: Y(i) + 16.5, 'font-size': 15, fill: '#16161f' }, board, t);
       });
-      const names = ['Bhallaladeva', 'Pasupathi', 'Adheera', 'Bajirao', 'Sher Khan'];
-      const tierOf = [0, 1, 0, 2, 1], xOf = [92, 88, 176, 82, 168];
+      const names = ['Magadheera', 'Eega', 'Baahubali 2', 'Simhadri', 'RRR'];
+      const tierOf = [0, 1, 0, 2, 1], xOf = [100, 88, 206, 96, 168];
       const pool = [[60, 222], [140, 222], [216, 222], [96, 240], [190, 240]];
       const chips = names.map(() => Chip(svg));
       const fing = el('circle', { r: 6, fill: 'var(--text)', opacity: 0 }, svg);
@@ -646,11 +646,11 @@
             theme('BANGER CLIMAXES', '', pr(u, 200, 300));
             setSwap(pr(u, 700, 300), pr(u, 1600, 120) - pr(u, 1720, 120)); tap.set(160, 74, pr(u, 1650, 600), 22);
           } else {
-            theme('ICONIC VILLAINS', '', pr(u, 2200, 350)); setSwap(1, 0);
+            theme("RAJAMOULI'S MOVIES", '', pr(u, 2200, 350)); setSwap(1, 0);
             names.forEach((n, i) => chips[i].set(n, pool[i][0], pool[i][1], pop(u, 2600 + i * 150)));
           }
         } else if (s === 1) {
-          theme('ICONIC VILLAINS', '', 1);
+          theme("RAJAMOULI'S MOVIES", '', 1);
           names.forEach((n, i) => {
             const a = 300 + i * 900, k = pr(u, a, 650), e = ease(k), from = pool[i], to = at(i);
             const x = lerp(from[0], to[0], e), y = lerp(from[1], to[1], e);
@@ -658,7 +658,7 @@
             if (k > 0 && k < 1) { op(fing, 1); fing.setAttribute('cx', (x - 24).toFixed(1)); fing.setAttribute('cy', (y + 7).toFixed(1)); }
           });
         } else {
-          theme('ICONIC VILLAINS', '', 1);
+          theme("RAJAMOULI'S MOVIES", '', 1);
           names.forEach((n, i) => chips[i].set(n, at(i)[0], at(i)[1], 1));
           if (u < 1200) { done.set(160, 232, pr(u, 0, 250), pr(u, 700, 120) - pr(u, 820, 120)); tap.set(160, 232, pr(u, 750, 600), 24); }
           else {
@@ -667,7 +667,7 @@
             const T = `translate(${dx.toFixed(1)} ${dy.toFixed(1)}) scale(${sc.toFixed(3)})`;
             board.setAttribute('transform', T); card.setAttribute('transform', T); frame.setAttribute('transform', T); op(frame, k);
             names.forEach((n, i) => { const [x, y] = at(i); chips[i].set(n, dx + x * sc, dy + y * sc, sc); });
-            tName.set('ICONIC VILLAINS', dx + 160 * sc, dy + 38 * sc, 15 * sc, 'var(--text)', { maxW: 160 * sc }); tSmall.set('THEME', dx + 160 * sc, dy + 22 * sc, 5 * sc, 'var(--accent2)');
+            tName.set("RAJAMOULI'S MOVIES", dx + 160 * sc, dy + 38 * sc, 15 * sc, 'var(--text)', { maxW: 160 * sc }); tSmall.set('THEME', dx + 160 * sc, dy + 22 * sc, 5 * sc, 'var(--accent2)');
             share.set(160, 232, pr(u, 1800, 250), pr(u, 2500, 120) - pr(u, 2620, 120)); tap.set(160, 232, pr(u, 2550, 600), 24);
             if (u > 3000) say.set('Sent to the gang', 160, 232, pop(u, 3000));
           }
@@ -874,7 +874,7 @@
     });
     if (o.byLines) { y += 10; x.textBaseline = 'top'; x.font = `26px ${M}`; x.fillStyle = '#7070a0'; o.byLines.forEach(l => { x.fillText(l, P, y); y += 40; }); }
     y = H - P - 10; x.textBaseline = 'alphabetic';
-    x.font = `26px ${M}`; sp('0px'); x.fillStyle = '#7070a0'; x.fillText('Rank yours on cinefied-9f6a3.web.app', P, y);
+    x.font = `26px ${M}`; sp('0px'); x.fillStyle = '#7070a0'; x.fillText('Rank yours on cinefied.in', P, y);
     x.font = `56px ${D}`; x.textAlign = 'right'; sp('4px');
     const fw = x.measureText('FIED').width; x.fillStyle = '#ff3f3f'; x.fillText('FIED', W - P, y); x.fillStyle = '#e8e8f0'; x.fillText('CINE', W - P - fw - 4, y);
     return new Promise((res, rej) => cv.toBlob(b => (b ? res(b) : rej(new Error('no picture'))), 'image/png'));
@@ -882,7 +882,7 @@
   // the phone's share menu with the picture; where that can't share files, the picture downloads
   async function sharePic(blob, name) {
     const file = new File([blob], 'tierd-' + (name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'list') + '.png', { type: 'image/png' });
-    const text = `My Tier'd list: ${name}. Rank yours on Cinefied: https://cinefied-9f6a3.web.app`;
+    const text = `My Tier'd list: ${name}. Rank yours on Cinefied: https://cinefied.in`;
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try { await navigator.share({ files: [file], text }); } catch (e) { if (e && e.name !== 'AbortError') UI.say("Couldn't open sharing"); }
       return;
