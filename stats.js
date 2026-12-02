@@ -9,7 +9,8 @@
    • the Daily page: today's results go to your account, and on a
      new phone your Daily history comes back from your account
    • a new streak title (from the best-ever streak the server works out)
-     fires a "cinefied:title" event that the Daily page shows
+     fires a "cinefied:title" event that the Daily page shows, and the best
+     streak goes to the page as "cinefied:best" (for the Next title line)
    The game's own code isn't touched. Room games count through the
    core instead, so they don't need this line.
    ════════════════════════════════════════════════════════════════ */
@@ -56,8 +57,10 @@
     let t = null;
     // a title is shown once: the first time this phone sees it (a phone seeing titles for the first time
     // only celebrates one that today's streak has just reached)
+    const best = b => window.dispatchEvent(new CustomEvent('cinefied:best', { detail: { best: Number(b) || 0 } }));
     const checkTitle = (C, r) => {
       if (!r || !r.streak || !C.titleOf || !C.me.uid) return;
+      best(r.streak.best);
       const t2 = C.titleOf(r.streak.best), key = 'cf_title_' + C.me.uid, got = t2 ? t2.d : 0;
       let seen = null; try { seen = localStorage.getItem(key); } catch (e) {}
       try { localStorage.setItem(key, String(Math.max(got, Number(seen) || 0))); } catch (e) {}
@@ -74,6 +77,7 @@
       let again = false; try { again = sessionStorage.getItem('cf_dpull') === '1'; } catch (e) {}
       if (added && !again) { try { sessionStorage.setItem('cf_dpull', '1'); } catch (e) {} location.reload(); return; }
       checkTitle(C, await C.syncDaily());
+      if (C.getStats) C.getStats().then(s => best(s.best)).catch(() => {});
     }).catch(() => {}));
   }
 })();
