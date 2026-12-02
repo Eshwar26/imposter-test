@@ -169,6 +169,35 @@
   .ntl .trk{height:4px;border-radius:2px;background:var(--surface2);margin-top:8px;overflow:hidden}
   .ntl .trk i{display:block;height:100%;border-radius:2px;background:var(--tc)}
 
+  /* ── friends today: under a puzzle's result, once you've played it ── */
+  .fd{flex:none;width:100%;max-width:520px;margin:clamp(8px,1.6dvh,14px) auto 0;border-radius:18px;border:1px solid var(--border);background:var(--surface);overflow:hidden;
+      display:flex;flex-direction:column;max-height:34dvh;text-align:left;font-family:var(--mono)}
+  .fd-h{flex:none;display:flex;justify-content:space-between;align-items:baseline;padding:10px 14px 6px}
+  .fd-h b{font-family:var(--display);font-weight:400;font-size:17px;letter-spacing:2px;color:var(--text)}
+  .fd .fd-h small{font-size:10px;letter-spacing:1px;color:var(--muted)}
+  .fd-l{overflow-y:auto;overscroll-behavior:contain}
+  .fd .fr{display:flex;align-items:center;gap:10px;padding:8px 14px;border-top:1px solid var(--border)}
+  .fd .fr.me{background:color-mix(in srgb,var(--k,var(--c)) 7%,transparent)}
+  .fd .pf{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-size:15px;color:#fff;background:var(--pc)}
+  .fd .pf svg{width:56%;height:56%}
+  .fd .n{flex:1;min-width:0;font-size:12px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fd .n small{display:block;font-size:10px;color:var(--muted);margin-top:2px;letter-spacing:0}
+  .fd .tg{flex:none;font-family:var(--display);font-size:14px;letter-spacing:1.2px;padding:5px 10px 3px;border-radius:999px;border:1.5px solid var(--border);color:var(--text)}
+  .fd .tg.win{border-color:color-mix(in srgb,var(--green) 55%,transparent);color:var(--green)}
+  .fd .tg.lost{color:var(--muted)}
+  .fd .tg.wait{border-style:dashed;color:var(--muted)}
+  .fd .dots{display:inline-flex;gap:3px;margin-left:6px;vertical-align:1px}
+  .fd .dots i{width:7px;height:7px;border-radius:50%;border:1.2px solid var(--muted)}
+  .fd .dots i.x{background:var(--accent);border-color:var(--accent)} .fd .dots i.ok{background:var(--green);border-color:var(--green)}
+  .fd .note{padding:12px 14px;border-top:1px solid var(--border);font-size:10.5px;color:var(--muted);text-align:center;line-height:1.5}
+  .fd .note b{display:block;font-family:var(--display);font-weight:400;font-size:17px;letter-spacing:1.5px;color:var(--text)}
+  .hres .fd{max-height:30dvh;margin-top:14px}
+  /* faces of friends who played a puzzle, on its tile */
+  .pz .fz{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:9.5px;color:var(--muted);letter-spacing:.5px}
+  .pz .fz .faces{display:flex;padding-left:5px}
+  .pz .fz .pf{width:18px;height:18px;margin-left:-5px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-size:9px;color:#fff;background:var(--pc);box-shadow:0 0 0 1.5px var(--surface)}
+  .pz .fz .pf svg{width:60%;height:60%}
+
   /* ── a new streak title (core/stats.js tells the page) ── */
   .unlock{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;
           background:radial-gradient(70% 50% at 50% 45%,color-mix(in srgb,var(--tc) 22%,transparent),transparent 70%),color-mix(in srgb,var(--bg) 96%,transparent)}
@@ -237,6 +266,7 @@
           <button class="btn go" type="submit" id="guessBtn" disabled>GUESS</button>
         </form>
       </div>
+      <div class="fd" id="fdGuess" hidden></div>
       <button class="btn go gbtn" type="button" data-back id="doneBtn" hidden>BACK TO DAILY</button>
     </div>
   </section>
@@ -250,6 +280,7 @@
       </div>
       <div id="hmBoard"></div>
       <div class="hmres" id="hmRes" hidden></div>
+      <div class="fd" id="fdHang" hidden></div>
       <button class="btn gbtn" type="button" data-back id="hmDone" hidden>BACK TO DAILY</button>
     </div>
   </section>
@@ -267,6 +298,7 @@
       <small>TODAY'S RUN</small>
       <div class="big" id="hBig">0<span>/10</span></div>
       <small id="hMsg"></small>
+      <div class="fd" id="fdHol" hidden></div>
       <button class="btn go" type="button" data-back style="--k:var(--blue)">BACK TO DAILY</button>
     </div>
   </section>
@@ -418,7 +450,7 @@
       const cls = res ? ' done ' + (p.id === 'hol' ? (r.s >= 5 ? 'won' : 'lost') : (r.win ? 'won' : 'lost')) : '';
       const wide = p.id === 'hol' ? ' wide' : '';
       const st = `<span class="st">${res || (r && r.g && r.g.length || r && r.r ? 'GO ON' : 'PLAY')}</span>`;
-      const tx = `<span class="tx"><b>${esc(p.short)}</b>${wide ? `<small>${esc(p.line)}</small>` : ''}<em>${sk ? sk + (sk === 1 ? ' DAY' : ' DAYS') + ' IN A ROW' : 'NO STREAK YET'}</em></span>`;
+      const tx = `<span class="tx"><b>${esc(p.short)}</b>${wide ? `<small>${esc(p.line)}</small>` : ''}<em>${sk ? sk + (sk === 1 ? ' DAY' : ' DAYS') + ' IN A ROW' : 'NO STREAK YET'}</em>${facesFor(p.id)}</span>`;
       return `<button class="pz${wide}${cls}" type="button" data-pz="${p.id}" style="--k:${p.k}${p.kt ? ';--kt:' + p.kt : ''}">
         ${wide ? `<span class="g">${p.g}</span>${tx}${st}` : `<span class="row"><span class="g">${p.g}</span>${st}</span>${tx}`}</button>`;
     }).join('');
@@ -491,7 +523,8 @@
                             : `<h3>OUT OF TRIES</h3><small>THE ANSWER WAS</small><div class="ans">${esc(answerOf(id))}</div>`;
       $('ask').hidden = true; $('doneBtn').hidden = false; $('doneBtn').style.setProperty('--k', cur.k);
       $('clues').hidden = r.win; $('wrongs').hidden = r.win;
-    } else { res.hidden = true; $('ask').hidden = false; $('doneBtn').hidden = true; $('clues').hidden = false; $('wrongs').hidden = false; }
+      friendsBox(id, $('fdGuess'));
+    } else { res.hidden = true; $('ask').hidden = false; $('doneBtn').hidden = true; $('clues').hidden = false; $('wrongs').hidden = false; $('fdGuess').hidden = true; }
     fitGuess();
   }
   function matches(q) {
@@ -578,6 +611,7 @@
     $('hBig').innerHTML = r.s + '<span>/' + HOL_ROUNDS + '</span>';
     $('hMsg').textContent = r.s >= HOL_ROUNDS ? 'PERFECT RUN' : r.s >= 7 ? 'GREAT RUN' : r.s >= 4 ? 'NOT BAD' : 'TOUGH ONE TODAY';
     $('hres').classList.add('on');
+    friendsBox('hol', $('fdHol'));
   }
 
   // ═════ HANGMAN OF THE DAY ═════
@@ -588,7 +622,7 @@
       onEnd() { hangResult(); },
     });
     const r = day().hang || {};
-    show('s-hang'); $('hmRes').hidden = true; $('hmDone').hidden = true;
+    show('s-hang'); $('hmRes').hidden = true; $('hmDone').hidden = true; $('fdHang').hidden = true;
     HM.start(P.hang[0], r.g || []);
     if (r.done) hangResult();
   }
@@ -598,7 +632,64 @@
     res.innerHTML = r.win
       ? `<h3>GOT IT</h3><small>${r.m ? r.m + (r.m === 1 ? ' MISS' : ' MISSES') : 'NO MISSES'} · ${sk} ${sk === 1 ? 'DAY' : 'DAYS'} IN A ROW</small>`
       : `<h3>CUT!</h3><small>A NEW TITLE AT MIDNIGHT</small>`;
+    friendsBox('hang', $('fdHang'));
   }
+
+  // ═════ FRIENDS TODAY ═════
+  // Friends' results come from the server as a spoiler-free summary (scores and tries only).
+  // You only see how they did on a puzzle once you've finished it yourself.
+  let FR, frAt = 0, frBusy = null;          // FR: undefined = not loaded, null = guest, [] = friends
+  function loadFriends(force) {
+    if (!window.CinefiedCore || forced) return Promise.resolve(undefined);
+    if (FR !== undefined && !force && Date.now() - frAt < 60000) return Promise.resolve(FR);
+    if (!frBusy) frBusy = window.CinefiedCore().then(C => (C.friendsToday ? C.friendsToday() : undefined))
+      .then(r => { FR = r; frAt = Date.now(); frBusy = null; return r; }, () => { frBusy = null; return undefined; });
+    return frBusy;
+  }
+  const picOf = (av, name) => { const C = window.Cinefied; const a = C && C.avatar ? C.avatar(av, name) : { bg: null, html: esc(String(name || '?')[0].toUpperCase()) }; return `<span class="pf" style="--pc:${a.bg || 'var(--blue)'}">${a.html}</span>`; };
+  const TRY_SMALL = ['First try', 'Second try', 'Final try'];
+  const dotsOf = (t, w) => '<span class="dots">' + [0, 1, 2].map(i => `<i class="${i < t ? (w && i === t - 1 ? 'ok' : 'x') : ''}"></i>`).join('') + '</span>';
+  // one result as { tag, cls, sub, rank } (rank: higher sorts first)
+  function resOf(id, r) {
+    if (!r) return { tag: 'LATER', cls: 'wait', sub: 'Not played yet', rank: -1 };
+    if (id === 'hol') return { tag: (r.s || 0) + '/' + HOL_ROUNDS, cls: r.s >= HOL_ROUNDS ? 'win' : '', sub: r.s >= HOL_ROUNDS ? 'Perfect run' : r.s >= 7 ? 'Great run' : r.s >= 4 ? 'Not bad' : 'Tough one', rank: r.s || 0 };
+    if (id === 'hang') return r.w ? { tag: 'GOT IT', cls: 'win', sub: r.m ? r.m + (r.m === 1 ? ' miss' : ' misses') : 'No misses', rank: 20 - (r.m || 0) } : { tag: 'CUT', cls: 'lost', sub: 'Six wrong letters', rank: 0 };
+    const t = Math.max(1, Math.min(3, r.t || 1));
+    return r.w ? { tag: 'GOT IT', cls: 'win', sub: TRY_SMALL[t - 1] + dotsOf(t, 1), rank: 10 - t } : { tag: 'MISSED', cls: 'lost', sub: 'Out of tries' + dotsOf(3, 0), rank: 0 };
+  }
+  function mineOf(id) {
+    const r = day()[id]; if (!r || !r.done) return null;
+    if (id === 'hol') return { s: r.s };
+    if (id === 'hang') return { w: r.win, m: r.m || 0 };
+    return { w: r.win, t: (r.g || []).length };
+  }
+  function friendsBox(id, el) {
+    if (forced) return;
+    const p = PUZ.find(x => x.id === id); el.style.setProperty('--k', p.kt || p.k);
+    loadFriends(true).then(list => {
+      if (list === undefined) { el.hidden = true; return; }   // offline, or the core isn't there
+      el.hidden = false;
+      if (list === null) { el.innerHTML = '<div class="note"><b>SEE HOW YOUR FRIENDS DID</b>Sign in with Google in Profile to add friends and compare today\'s puzzles.</div>'; return; }
+      if (!list.length) { el.innerHTML = '<div class="note"><b>NO FRIENDS YET</b>Add friends in the Friends tab to compare today\'s puzzles.</div>'; return; }
+      const C = window.Cinefied, meName = C && C.me ? C.me.username : '';
+      const rows = [{ me: true, username: meName, av: C && C.me ? C.me.av : '', r: mineOf(id) }]
+        .concat(list.map(f => ({ username: f.username, av: f.av, r: f.p[id] || null })))
+        .map(x => Object.assign(x, { o: resOf(id, x.r) }))
+        .sort((a, b) => b.o.rank - a.o.rank || (a.me ? -1 : b.me ? 1 : a.username < b.username ? -1 : 1));
+      const played = list.filter(f => f.p[id]).length;
+      el.innerHTML = `<div class="fd-h"><b>FRIENDS TODAY</b><small>${played} of ${list.length} played</small></div><div class="fd-l">` +
+        rows.map(x => `<div class="fr${x.me ? ' me' : ''}">${picOf(x.av, x.username)}<span class="n">${x.me ? 'You' : '@' + esc(x.username)}<small>${x.o.sub}</small></span><span class="tg ${x.o.cls}">${x.o.tag}</span></div>`).join('') + '</div>';
+    });
+  }
+  // faces of friends who've played a puzzle today, on its tile (who played, not how)
+  function facesFor(id) {
+    if (!Array.isArray(FR) || forced) return '';
+    const who = FR.filter(f => f.p[id]);
+    if (!who.length) return '';
+    return `<span class="fz"><span class="faces">${who.slice(0, 3).map(f => picOf(f.av, f.username)).join('')}</span>${who.length} ${who.length === 1 ? 'friend' : 'friends'}</span>`;
+  }
+  // the core is ready (it tells us the best streak): load friends once for the tiles
+  window.addEventListener('cinefied:best', () => { if (FR === undefined) loadFriends().then(() => { if ($('s-today').classList.contains('on')) drawToday(); }); });
 
   // ═════ SHARE ═════
   async function share() {
@@ -616,7 +707,7 @@
 
   // ═════ wiring ═════
   function show(id) { document.querySelectorAll('#game .gs').forEach(s => s.classList.toggle('on', s.id === id)); document.body.classList.toggle('tabs', id === 's-today'); }
-  function back() { clearTimeout(hTimer); $('hres').classList.remove('on'); $('inp').blur(); closeSugs(); show('s-today'); drawToday(); }
+  function back() { clearTimeout(hTimer); $('hres').classList.remove('on'); $('inp').blur(); closeSugs(); show('s-today'); drawToday(); loadFriends().then(() => drawToday()); }
   const closeSheet = () => { $('rulesSheet').classList.remove('open'); $('scrim').classList.remove('open'); };
   $('inp').addEventListener('input', drawSugs);
   $('inp').addEventListener('keydown', e => {
