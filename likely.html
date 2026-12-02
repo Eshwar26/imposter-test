@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0f">
 <title>Who's More Likely · Cinefied</title>
+<script src="core/analytics.js?v=1.0.0"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -84,6 +85,24 @@
   @media (prefers-reduced-motion:reduce){#game .gs.in,.champ .pfp,.fill{animation:none;transition:none}}
 
   #leaveSheet p{font-size:12px;color:var(--muted);line-height:1.6;margin-top:6px}
+
+  /* ═════ One phone: only the questions, the group points and talks it out ═════ */
+  #one{display:none}
+  #one.on{display:block}
+  #one .gs{display:flex;height:100vh;height:100dvh;overflow:hidden;flex-direction:column;max-width:460px;margin:0 auto;
+      padding:calc(12px + env(safe-area-inset-top,0px)) 18px calc(16px + env(safe-area-inset-bottom,0px));animation:fwd .42s cubic-bezier(.2,.7,.2,1) both}
+  .o-stage{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:clamp(10px,2dvh,16px)}
+  .o-stage .tag{font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:5px 11px;background:var(--surface)}
+  .o-stage small{font-family:var(--display);font-size:clamp(20px,3.4dvh,26px);letter-spacing:3px;color:var(--c)}
+  .o-stage h1{font-family:var(--display);font-weight:400;font-size:clamp(30px,min(10.5vw,6.4dvh),48px);letter-spacing:1.5px;line-height:1.02;text-wrap:balance;max-width:100%}
+  .o-stage h1.in{animation:qin .45s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes qin{from{opacity:0;transform:translateY(10px)}}
+  .o-stage p{font-size:11.5px;color:var(--muted);line-height:1.6;margin-top:clamp(4px,1dvh,10px)}
+  .o-stage p b{color:var(--text);font-weight:500}
+  .o-bottom{flex:none;display:grid;grid-template-columns:auto 1fr;gap:10px}
+  .o-bottom .icon-btn{width:54px;height:100%;min-height:50px;border-radius:16px}
+  .o-bottom .icon-btn[disabled]{visibility:hidden}
+  @media (prefers-reduced-motion:reduce){#one .gs,.o-stage h1.in{animation:none}}
 </style>
 </head>
 <body>
@@ -112,6 +131,27 @@
     <div class="bars" id="bars"></div>
     <p class="self" id="self"></p>
     <div class="bottom" id="bottom"></div>
+  </section>
+</div>
+
+<!-- ONE PHONE: no room, just the questions -->
+<div class="app" id="one">
+  <section class="gs">
+    <div class="bar">
+      <button class="icon-btn" type="button" id="oneStop" aria-label="Stop"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="l-mid"><b id="oneNo"></b><small>One phone</small></div>
+      <span style="width:40px"></span>
+    </div>
+    <div class="o-stage">
+      <span class="tag" id="oneTag"></span>
+      <small>WHO'S MORE LIKELY TO…</small>
+      <h1 id="oneQ"></h1>
+      <p>Most fingers on you? <b>Defend yourself.</b></p>
+    </div>
+    <div class="o-bottom">
+      <button class="icon-btn" type="button" id="onePrev" aria-label="Previous question"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button class="btn" type="button" id="oneNext">NEXT QUESTION</button>
+    </div>
   </section>
 </div>
 
@@ -156,11 +196,10 @@
   function setHTML(el, html) { if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; } }
 
   // ── the next question (never repeats until the list runs out) ──
+  // every question, movie and life mixed (rooms and one phone)
+  const POOL = [...Q.movies.map((t, i) => ({ k: 'm' + i, t, kind: 'movies' })), ...Q.life.map((t, i) => ({ k: 'l' + i, t, kind: 'life' }))];
   function nextQuestion(v, prev) {
-    const mode = (v.room.settings || {}).questions || 'Mixed';
-    const pool = [];
-    if (mode !== 'Life') Q.movies.forEach((t, i) => pool.push({ k: 'm' + i, t, kind: 'movies' }));
-    if (mode !== 'Movies') Q.life.forEach((t, i) => pool.push({ k: 'l' + i, t, kind: 'life' }));
+    const pool = POOL;
     let used = Object.assign({}, prev && prev.used);
     let left = pool.filter(p => !used[p.k]);
     if (!left.length) { used = {}; left = pool; }
@@ -173,7 +212,7 @@
   function drawVote() {
     const s = st(), ps = V.players, mine = voteOf(V.me);
     document.querySelectorAll('#game .qno').forEach(e => { e.textContent = 'QUESTION ' + (s.qn || 1); });
-    $('qtag').textContent = s.kind === 'movies' ? '🎬 Movies' : '😄 Life';
+    $('qtag').textContent = s.kind === 'movies' ? 'Movies' : 'Life';
     $('qtext').textContent = s.q || '';
     $('grid').className = 'grid' + (ps.length > 6 ? ' many' : '');
     setHTML($('grid'), ps.map(p => `<button class="pc${mine === p.uid ? ' sel' : ''}" type="button" data-pick="${C.sid(p.uid)}">${av(p.uid)}<span class="nm">${isMe(p.uid) ? 'You' : esc(p.name)}</span>${isMe(p.uid) ? '<small>yourself</small>' : ''}</button>`).join(''));
@@ -209,7 +248,7 @@
       }).join('');
       requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('#bars .fill').forEach(x => { x.style.width = x.dataset.w + '%'; })));
       const selfers = hide ? [] : Object.keys(f).filter(v => f[v] === v);
-      $('self').textContent = selfers.length ? `🙋 ${selfers.map(u => (isMe(u) ? 'You' : nameOf(u))).join(', ')} voted for ${selfers.length === 1 && isMe(selfers[0]) ? 'yourself' : 'themselves'}` : '';
+      $('self').textContent = selfers.length ? `${selfers.map(u => (isMe(u) ? 'You' : nameOf(u))).join(', ')} voted for ${selfers.length === 1 && isMe(selfers[0]) ? 'yourself' : 'themselves'}` : '';
     }
     const L = P(V.room.leader);
     setHTML($('bottom'), V.isLeader
@@ -304,7 +343,98 @@
           const g = pr(u, 300, 500);
           P[2].set({ s: 1 + .25 * back(g), ring: g, ringC: 'var(--blue)' });
           P.forEach((p, i) => { if (i !== 2) p.set({ o: 1 - .55 * g }); });
-          if (u > 900) res.set('B · 4 votes', X[2], 222, pop(u, 900), 'ok');
+          if (u > 900) res.set('B · 4 votes', X[2], 222, pop(u, 900));
+        }
+      };
+    }
+  };
+
+  // ── how to play on the One phone tab: one phone in the middle, everyone points ──
+  const ONE_HOWTO = {
+    steps: [
+      { d: 3200, t: 'Put one phone where everyone can see it. Tap START and read the question out loud.' },
+      { d: 4200, t: 'On three, everyone points at who fits it best.' },
+      { d: 4600, t: 'Most fingers on you? Defend yourself. Then tap NEXT QUESTION.' }
+    ],
+    build(svg, K) {
+      const { el, op, pr, back, ease, lerp, Phone, Chip, Label, Ripple, WidePill } = K;
+      const C = 'var(--blue)', PX = 160, PY = 80, PS = 2.3;
+      const X = [52, 124, 196, 268], Y = 202, HY = Y - 27, AVC = ['var(--accent2)', 'var(--blue)', 'var(--purple)', 'var(--yellow)'];
+      // a person: a head with their letter, shoulders, and one arm that swings up to point
+      function Person(x, letter, color) {
+        const g = el('g', {}, svg), body = el('g', {}, g);
+        const ring = el('circle', { cx: 0, cy: HY - Y, r: 15, fill: 'none', 'stroke-width': 2, opacity: 0 }, body);
+        el('path', { d: 'M-15 16 L-15 1 Q-15 -12 0 -12 Q15 -12 15 1 L15 16 Z', fill: color, opacity: .85 }, body);
+        el('circle', { cx: 0, cy: HY - Y, r: 10.5, fill: color }, body);
+        el('text', { class: 'd', 'text-anchor': 'middle', x: 0, y: HY - Y + 4.6, 'font-size': 13, fill: '#0a0a0f' }, body, letter);
+        const arm = el('g', { opacity: 0 }, g);
+        el('line', { x1: 0, y1: 0, x2: 21, y2: 0, stroke: color, 'stroke-width': 5, 'stroke-linecap': 'round' }, arm);
+        el('circle', { cx: 23, cy: 0, r: 3.4, fill: color }, arm);
+        const sight = el('line', { stroke: color, 'stroke-width': 1, 'stroke-dasharray': '1.5 3', opacity: 0 }, svg);
+        return {
+          set({ o = 1, ring: rg = 0, ringC = '#e8e8f0', s = 1 } = {}) {
+            g.setAttribute('transform', `translate(${x} ${Y}) scale(${s.toFixed(3)})`); op(g, o);
+            op(ring, rg); ring.setAttribute('stroke', ringC);
+          },
+          // k = 0 arm down, 1 pointing at the target's head
+          point(tx, k, o = 1) {
+            if (k <= 0 || tx == null) { op(arm, 0); op(sight, 0); return; }
+            const side = tx > x ? 1 : -1, sx = 13 * side, sy = -8;
+            const aim = Math.atan2(HY - (Y + sy), tx - (x + sx)) * 180 / Math.PI;
+            const rest = side > 0 ? 70 : 110, e = ease(k), ang = lerp(rest, aim, e);
+            arm.setAttribute('transform', `translate(${sx} ${sy}) rotate(${ang.toFixed(1)})`); op(arm, o);
+            const r = ang * Math.PI / 180, hx = x + sx + 27 * Math.cos(r), hy = Y + sy + 27 * Math.sin(r);
+            sight.setAttribute('x1', hx.toFixed(1)); sight.setAttribute('y1', hy.toFixed(1));
+            sight.setAttribute('x2', (tx - 13 * side).toFixed(1)); sight.setAttribute('y2', HY);
+            op(sight, k >= 1 ? .7 * o : 0);
+          }
+        };
+      }
+      const P = X.map((x, i) => Person(x, 'RSBA'[i], AVC[i]));
+      const ph = Phone(svg); ph.screen('#13131a');
+      const lead = Label(svg, 'm'), q1 = Label(svg, 'd'), q2 = Label(svg, 'd');
+      const start = WidePill(svg, 'START', C, 34), next = WidePill(svg, 'NEXT QUESTION', C, 46);
+      const say = Chip(svg), cd = Chip(svg), tap = Ripple(svg);
+      const pop = (u, a) => back(pr(u, a, 260));
+      // who points at whom: R, S and A pick B; B picks S
+      const PICK = [2, 2, 1, 2], DELAY = [0, 120, 240, 60];
+      const Q1 = ['SPOIL A MOVIE', 'FOR THE GROUP?'], Q2 = ["REPLY 'ON MY WAY'", 'FROM HOME?'];
+      const ask = (q, o) => {
+        lead.set("WHO'S MORE LIKELY TO", PX, PY - 24, 3.3, 'var(--blue)', { o, maxW: 48 });
+        q1.set(q[0], PX, PY - 8, 7.6, '#e8e8f0', { o, maxW: 48 }); q2.set(q[1], PX, PY + 3, 7.6, '#e8e8f0', { o, maxW: 48 });
+      };
+      return (s, u) => {
+        [lead, q1, q2].forEach(l => l.hide()); start.hide(); next.hide(); say.hide(); cd.hide(); tap.set(0, 0, 0);
+        P.forEach(p => { p.set(); p.point(null, 0); }); ph.at(PX, PY, PS);
+        if (s === 0) {
+          ph.at(PX, PY, PS * (.85 + .15 * back(pr(u, 0, 500))));
+          P.forEach((p, i) => p.set({ o: pr(u, 200 + i * 120, 300) }));
+          if (u < 1100) { start.set(PX, PY + 34, pr(u, 300, 250), pr(u, 750, 120) - pr(u, 870, 120)); tap.set(PX, PY + 34, pr(u, 800, 600), 24); }
+          else {
+            ask(Q1, pr(u, 1100, 300));
+            P[0].set({ ring: 1 });
+            if (u > 1600) say.set("Who's more likely to…", X[0] + 30, 238, pop(u, 1600));
+          }
+        } else if (s === 1) {
+          ask(Q1, 1);
+          const n = u < 600 ? '3' : u < 1100 ? '2' : u < 1600 ? '1' : null;
+          if (n) cd.set(n, PX, 152, pop(u, n === '3' ? 0 : n === '2' ? 600 : 1100));
+          P.forEach((p, i) => p.point(X[PICK[i]], pr(u, 1700 + DELAY[i], 450)));
+        } else {
+          const fade = 1 - pr(u, 2600, 300);
+          if (u < 3000) {
+            ask(Q1, 1);
+            const g = pr(u, 200, 500);
+            P[2].set({ s: 1 + .15 * back(g), ring: g, ringC: C });
+            P.forEach((p, i) => { if (i !== 2) p.set({ o: 1 - .45 * g * fade }); p.point(X[PICK[i]], 1, fade); });
+            if (u > 600 && u < 1400) say.set('3 fingers on B', X[2], 238, pop(u, 600));
+            if (u >= 1400) say.set("I didn't spoil it!", X[2], 238, pop(u, 1400));
+            next.set(PX, PY + 34, pr(u, 2000, 250), pr(u, 2550, 120) - pr(u, 2670, 120));
+            tap.set(PX, PY + 34, pr(u, 2600, 600), 24);
+          } else {
+            ask(Q2, pr(u, 3000, 350));
+            P[0].set({ ring: pr(u, 3200, 300) });
+          }
         }
       };
     }
@@ -321,9 +451,15 @@
               'You can change your vote until everyone has voted. Then the results show who the group picked.',
               "With open votes everyone sees who voted for whom. With secret votes only the counts are shown. It goes on until the leader ends the game."],
       min: 3, max: 8,
+      modes: [
+        { id: 'online', label: 'Online · own phones', icon: '<svg viewBox="0 0 24 24"><rect x="2" y="6" width="8" height="14" rx="2"/><rect x="14" y="4" width="8" height="14" rx="2"/></svg>',
+          note: 'Everyone joins on their own phone and taps a vote.' },
+        { id: 'one', label: 'One phone', icon: '<svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/></svg>',
+          note: 'No room, no voting. <b>Read the question out</b> and everyone points at who fits it.',
+          html: '<button class="btn" type="button" id="oneStart">START</button>' },
+      ],
       settings: [
         { key: 'votes', label: 'Votes', options: ['Open', 'Secret'], default: 'Open', summary: v => (v === 'Secret' ? 'Secret votes' : 'Open votes') },
-        { key: 'questions', label: 'Questions', options: ['Mixed', 'Movies', 'Life'], default: 'Mixed', summary: v => (v === 'Mixed' ? 'Movie + life questions' : v === 'Movies' ? 'Movie questions' : 'Life questions') },
       ],
       startPhase: 'vote',
       startState: v => nextQuestion(v, null),
@@ -332,6 +468,70 @@
     onStart: v => { V = v; code = v.code; shown = null; advancing = null; drawnRes = null; game.classList.add('on'); render(); },
     onUpdate: v => { V = v; code = v.code; render(); },
     onLobby: () => { V = null; shown = null; closeLeave(); game.classList.remove('on'); },
+  });
+
+  // ══ ONE PHONE ════════════════════════════════════════════════
+  // The entry page's facts and line change with the tab
+  const ENTRY = {
+    online: { p: 'A question about the group. Everyone votes. The truth comes out.', f: ['3 to 8 players', 'Each on own phone', 'Endless'] },
+    one: { p: 'A question about the group. Everyone points. The truth comes out.', f: ['3+ people', 'One phone', 'Endless'] },
+  };
+  function entryFor(mode) {
+    const e = ENTRY[mode]; if (!e) return;
+    const hero = document.querySelector('#s-entry .hero'); if (!hero) return;
+    hero.querySelector('p').textContent = e.p;
+    hero.querySelector('.facts').innerHTML = e.f.map(x => `<span class="fact">${esc(x)}</span>`).join('');
+  }
+  // Both how-tos live in the same How to play sheet; the open tab decides which one shows and plays
+  let mode = 'online', oneHT = null;
+  const rulesSheet = $('rules'), coreHT = $('cfHowTo');
+  if (rulesSheet && coreHT && window.CinefiedHowTo) {
+    const host = document.createElement('div'); host.id = 'oneHowTo'; host.hidden = true; coreHT.after(host);
+    oneHT = CinefiedHowTo.create(host, ONE_HOWTO);
+    new MutationObserver(() => { if (rulesSheet.classList.contains('open') && mode === 'one') oneHT.play(); else oneHT.stop(); })
+      .observe(rulesSheet, { attributes: true, attributeFilter: ['class'] });
+  }
+  function setMode(m) {
+    mode = m; entryFor(m);
+    if (oneHT) { $('oneHowTo').hidden = m !== 'one'; coreHT.hidden = m === 'one'; }
+  }
+  document.addEventListener('click', e => { const t = e.target.closest('#cinefied-ui .seg [data-mode]'); if (t) setMode(t.dataset.mode); });
+  // opened from the "Pass one phone" shelf (likely.html?mode=one): start on the One phone tab
+  if (new URLSearchParams(location.search).get('mode') === 'one') {
+    const tab = document.querySelector('#cinefied-ui .seg [data-mode="one"]'); if (tab) tab.click();
+  }
+
+  // A shuffled deck of every question; BACK steps through the ones already shown
+  let deck = [], at = -1;
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  function oneDraw() {
+    const q = deck[at];
+    $('oneNo').textContent = 'QUESTION ' + (at + 1);
+    $('oneTag').textContent = q.kind === 'movies' ? 'Movies' : 'Life';
+    const h = $('oneQ'); h.textContent = q.t; h.classList.remove('in'); void h.offsetWidth; h.classList.add('in');
+    $('onePrev').disabled = at === 0;
+  }
+  function oneNext() {
+    at++;
+    if (at >= deck.length) { const last = deck[deck.length - 1]; deck = deck.concat(shuffle(POOL.filter(p => p !== last))); }
+    oneDraw();
+  }
+  function oneStart() {
+    document.querySelectorAll('#cf-app .screen').forEach(s => { s.className = 'screen'; });
+    deck = shuffle(POOL.slice()); at = -1;
+    $('one').classList.add('on'); oneNext();
+    if (C.played) { try { C.played('likely'); } catch (e) {} }
+  }
+  function oneStop() {
+    $('one').classList.remove('on');
+    $('s-entry').className = 'screen on back';
+  }
+  document.addEventListener('click', e => {
+    const t = e.target;
+    if (t.closest('#oneStart')) return oneStart();
+    if (t.closest('#oneStop')) return oneStop();
+    if (t.closest('#oneNext')) return oneNext();
+    if (t.closest('#onePrev')) { if (at > 0) { at--; oneDraw(); } }
   });
 })();
 </script>
