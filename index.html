@@ -288,6 +288,13 @@
   .icons button svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
   .icons button.on{border-color:var(--text);background:var(--av);color:#fff}
   .icons button.on svg{stroke:#fff}
+  .gopt{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;border-radius:16px;border:1px solid var(--border);background:var(--surface2);padding:10px 12px;color:var(--text);font-family:var(--mono);text-align:left;cursor:pointer}
+  .gopt .gph{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;overflow:hidden;background:#3a3a52;color:#fff;font-family:var(--display);font-size:20px}
+  .gopt .gtx{flex:1;min-width:0;font-size:12.5px;line-height:1.45}
+  .gopt .gtx small{display:block;color:var(--muted);font-size:10.5px}
+  .gopt .tick{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--border);flex:none}
+  .gopt.on{border-color:var(--text)}
+  .gopt.on .tick{border-color:var(--text);background:radial-gradient(circle,var(--text) 42%,transparent 48%)}
   .del-in{width:100%;margin-top:14px;background:var(--surface2);border:1.5px solid var(--border);border-radius:14px;padding:13px 14px;color:var(--text);font-family:var(--mono);font-size:16px;outline:none}
 
   /* streak titles */
@@ -628,7 +635,8 @@
 <section class="sheet" id="sh-av" aria-label="Your picture">
   <div class="grab"></div>
   <h3>YOUR PICTURE</h3>
-  <p class="sub">Pick a colour and a picture. Other players see it in the waiting room.</p>
+  <p class="sub">Other players see it in rooms and games.</p>
+  <button class="gopt" type="button" id="avG" hidden><span class="gph" id="avGPic"></span><span class="gtx">Your Google photo<small>Friends and players in your rooms see it. Everyone else sees a clapperboard.</small></span><i class="tick"></i></button>
   <div class="row-l">Colour</div>
   <div class="colors" id="avColors"></div>
   <div class="row-l">Picture</div>
@@ -1037,23 +1045,29 @@
   document.addEventListener('click', e => { if (e.target.closest('[data-ladder]')) openLadder(); });
 
   // ── your picture ──
-  let pick = { c: 0, i: 'letter' };
+  // pick.g = the Google photo (Google players only); otherwise a colour and an icon
+  let pick = { g: false, c: 0, i: 'letter' };
   function drawPicker(){
-    $('avColors').innerHTML = C.AV_COLORS.map((c, i) => `<button type="button" data-avc="${i}" style="--av:${c}" class="${i === pick.c ? 'on' : ''}" aria-label="Colour ${i + 1}"></button>`).join('');
-    $('avIcons').innerHTML = Object.keys(C.AV_ICONS).map(k => `<button type="button" data-avi="${k}" style="--av:${C.AV_COLORS[pick.c]}" class="${k === pick.i ? 'on' : ''}">${k === 'letter' ? esc((ME.username || '?')[0].toUpperCase()) : '<svg viewBox="0 0 24 24">' + C.AV_ICONS[k] + '</svg>'}</button>`).join('');
+    $('avG').hidden = ME.guest;
+    $('avG').classList.toggle('on', pick.g);
+    if (!ME.guest) { const a = C.avatar(/^g:/.test(ME.av) ? ME.av : 'g', ME.username); $('avGPic').innerHTML = a.html; }
+    $('avColors').innerHTML = C.AV_COLORS.map((c, i) => `<button type="button" data-avc="${i}" style="--av:${c}" class="${!pick.g && i === pick.c ? 'on' : ''}" aria-label="Colour ${i + 1}"></button>`).join('');
+    $('avIcons').innerHTML = Object.keys(C.AV_ICONS).map(k => `<button type="button" data-avi="${k}" style="--av:${C.AV_COLORS[pick.c]}" class="${!pick.g && k === pick.i ? 'on' : ''}">${k === 'letter' ? esc((ME.username || '?')[0].toUpperCase()) : '<svg viewBox="0 0 24 24">' + C.AV_ICONS[k] + '</svg>'}</button>`).join('');
   }
   $('avBtn').addEventListener('click', () => {
     if (!ME.username) return showPick();
-    const m = /^(\d):([a-z]+)$/.exec(ME.av || ''); pick = m ? { c: +m[1], i: m[2] } : { c: 0, i: 'letter' };
+    const m = /^(\d):([a-z]+)$/.exec(ME.av || '');
+    pick = m ? { g: false, c: +m[1], i: m[2] } : { g: !ME.guest && /^g/.test(ME.av || ''), c: 0, i: 'letter' };
     drawPicker(); openSheet('sh-av');
   });
   document.addEventListener('click', e => {
-    const c = e.target.closest('[data-avc]'); if (c) { pick.c = +c.dataset.avc; drawPicker(); return; }
-    const i = e.target.closest('[data-avi]'); if (i) { pick.i = i.dataset.avi; drawPicker(); }
+    if (e.target.closest('#avG')) { pick.g = true; drawPicker(); return; }
+    const c = e.target.closest('[data-avc]'); if (c) { pick.g = false; pick.c = +c.dataset.avc; drawPicker(); return; }
+    const i = e.target.closest('[data-avi]'); if (i) { pick.g = false; pick.i = i.dataset.avi; drawPicker(); }
   });
   $('avSave').addEventListener('click', async () => {
     const b = $('avSave'); b.classList.add('busy');
-    try { await C.setAvatar(pick.c + ':' + pick.i); closeSheets(); say('Picture saved'); }
+    try { await C.setAvatar(pick.g ? 'g' : pick.c + ':' + pick.i); closeSheets(); say('Picture saved'); }
     catch (e) { say(C.message(e)); }
     finally { b.classList.remove('busy'); }
   });
