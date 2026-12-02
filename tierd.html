@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0f">
 <title>Tier'd · Cinefied</title>
+<script src="core/analytics.js?v=1.0.0"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -113,6 +114,53 @@
   #cfSummary.tnote b{font-family:var(--display);font-weight:400;font-size:19px;letter-spacing:1.5px;color:var(--accent2)}
 
   #leaveSheet p{font-size:12px;color:var(--muted);line-height:1.6;margin-top:6px}
+  .btn.red{background:var(--accent);box-shadow:none}
+
+  /* CHANGE THEME, under the theme name (random themes only) */
+  .swap{margin-top:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:999px;padding:7px 14px;font-family:var(--mono);font-size:11px;letter-spacing:1.5px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+  .swap svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .swap:active{transform:scale(.96)}
+  .theme.in b,.theme.in em{animation:tin .4s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes tin{from{opacity:0;transform:translateY(6px)}}
+
+  /* waiting room: the theme (random, or the leader's own) */
+  #cfSummary.tdhide{display:none}
+  .tbox{margin:clamp(8px,2dvh,16px) 0 0;border-radius:16px;border:1px solid var(--border);background:var(--surface);padding:12px 14px}
+  .tbox > small{display:block;font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase}
+  .topts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+  .topts button{border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:12px;padding:10px 10px;font-family:var(--mono);font-size:11.5px;cursor:pointer;text-align:left;line-height:1.35;min-width:0}
+  .topts button b{display:block;font-family:var(--display);font-weight:400;font-size:17px;letter-spacing:1.5px}
+  .topts button span{font-size:10px;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .topts button.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,var(--surface2))}
+  .tguest{text-align:center;font-size:11px;color:var(--muted);line-height:1.5;margin-top:6px}
+  .tguest b{display:block;font-family:var(--display);font-weight:400;font-size:20px;letter-spacing:1.5px;color:var(--accent2);overflow-wrap:anywhere}
+
+  /* ═════ Solo, and "make your own" (also used by the room leader): a layer over the entry page ═════ */
+  #solo{display:none;position:fixed;inset:0;z-index:10;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
+  #solo.on{display:block}
+  #solo .os{display:none;min-height:100%;flex-direction:column;max-width:460px;margin:0 auto;
+      padding:0 14px calc(14px + env(safe-area-inset-bottom,0px))}
+  #solo .os.on{display:flex;animation:fwd .42s cubic-bezier(.2,.7,.2,1) both}
+  #solo .bar{position:sticky;top:0;z-index:4;background:var(--bg);padding-top:calc(12px + env(safe-area-inset-top,0px));height:auto;padding-bottom:8px}
+  #o-rank{user-select:none;-webkit-user-select:none}
+  .mk-l{font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin:16px 0 8px}
+  .mk-in{width:100%;background:var(--surface2);border:1.5px solid var(--border);border-radius:14px;padding:13px 14px;color:var(--text);font-family:var(--mono);font-size:16px;outline:none}
+  .mk-in:focus{border-color:var(--c)}
+  .mk-add{display:flex;gap:8px}
+  .mk-add .mk-in{flex:1;min-width:0}
+  .mk-plus{flex:none;width:54px;border-radius:14px;border:0;background:var(--c);color:#fff;font-family:var(--display);font-size:26px;cursor:pointer}
+  .mk-plus[disabled]{background:var(--surface2);color:var(--muted);cursor:default}
+  .mk-names{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .mk-nm{display:inline-flex;align-items:center;gap:6px;border-radius:9px;padding:6px 6px 6px 10px;font-size:12.5px;background:var(--surface2);border:1px solid var(--border);max-width:100%}
+  .mk-nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mk-nm button{flex:none;border:0;background:none;color:var(--muted);width:20px;height:20px;border-radius:50%;cursor:pointer;font-size:15px;line-height:1}
+  .mk-cnt{font-size:11px;color:var(--muted);margin-top:10px}
+  .mk-cnt b{color:var(--text);font-weight:500}
+  .o-dock{position:sticky;bottom:0;margin-top:auto;padding-top:14px;padding-bottom:2px;background:linear-gradient(to bottom,transparent,var(--bg) 22%)}
+  .o-pic{width:100%;border-radius:16px;border:1px solid var(--border);display:block;margin-top:4px}
+  .o-acts{display:grid;gap:10px}
+  .o-acts .two{margin-top:0}
+  .o-wait{text-align:center;font-size:12px;color:var(--muted);padding:40px 0}
   .gwait{text-align:center;font-size:12.5px;color:var(--muted);padding:12px 0}
   .gwait::after{content:"";animation:dots 1.4s steps(4) infinite}
 </style>
@@ -126,7 +174,8 @@
       <div class="t-mid"><b>RANK TOGETHER</b><small>Everyone can move</small></div>
       <div class="who" id="who"></div>
     </div>
-    <div class="theme"><small>THEME</small><b class="cat"></b><em id="thSub"></em></div>
+    <div class="theme" id="thCard"><small>THEME</small><b class="cat"></b><em id="thSub"></em>
+      <button class="swap" type="button" id="swapRoom"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></svg>CHANGE THEME</button></div>
     <div class="board" id="board"></div>
     <div class="pool-l">To place</div>
     <div class="pool" id="pool" data-tier=""></div>
@@ -170,6 +219,55 @@
 </div>
 <div class="bubbles" id="bubbles"></div>
 
+<!-- SOLO + MAKE YOUR OWN (a layer over the entry page and the waiting room) -->
+<div id="solo">
+  <!-- make your own theme -->
+  <section class="os" id="o-make">
+    <div class="bar">
+      <button class="icon-btn" type="button" id="mkBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <div class="t-mid"><b>YOUR OWN THEME</b><small id="mkFor">Solo</small></div>
+      <span style="width:40px"></span>
+    </div>
+    <div class="mk-l">Theme</div>
+    <input class="mk-in" id="mkName" maxlength="30" placeholder="e.g. Sankranti releases" autocomplete="off" enterkeyhint="next">
+    <div class="mk-l">Names to rank</div>
+    <div class="mk-add"><input class="mk-in" id="mkAdd" maxlength="40" placeholder="Type a name, tap +" autocomplete="off" enterkeyhint="done"><button class="mk-plus" type="button" id="mkPlus" disabled aria-label="Add">+</button></div>
+    <div class="mk-names" id="mkNames"></div>
+    <p class="mk-cnt" id="mkCnt"></p>
+    <div class="o-dock"><button class="btn" type="button" id="mkUse" disabled>RANK THESE</button></div>
+  </section>
+
+  <!-- rank on your own -->
+  <section class="os" id="o-rank">
+    <div class="bar">
+      <button class="icon-btn" type="button" id="oStop" aria-label="Stop"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="t-mid"><b>YOUR LIST</b><small>Drag each name into a tier</small></div>
+      <span style="width:40px"></span>
+    </div>
+    <div class="theme" id="oCard"><small>THEME</small><b id="oName"></b><em id="oSub"></em>
+      <button class="swap" type="button" id="swapSolo"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></svg>CHANGE THEME</button></div>
+    <div class="board" id="oBoard"></div>
+    <div class="pool-l">To place</div>
+    <div class="pool" id="oPool" data-tier=""></div>
+    <div class="o-dock"><button class="btn" type="button" id="oDone" disabled>DONE</button></div>
+  </section>
+
+  <!-- your list as a picture -->
+  <section class="os" id="o-share">
+    <div class="bar">
+      <button class="icon-btn" type="button" id="oEdit" aria-label="Back to the list"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <div class="t-mid"><b>YOUR LIST</b><small>Share it with the gang</small></div>
+      <span style="width:40px"></span>
+    </div>
+    <img class="o-pic" id="oPic" alt="Your Tier'd list">
+    <p class="o-wait" id="oPicWait">Making the picture…</p>
+    <div class="o-dock"><div class="o-acts">
+      <button class="btn red" type="button" id="oShare">SHARE</button>
+      <div class="two"><button class="btn outline" type="button" id="oEdit2">EDIT</button><button class="btn outline" type="button" id="oAgain">RANK ANOTHER</button></div>
+    </div></div>
+  </section>
+</div>
+
 <div class="scrim" id="gScrim"></div>
 <section class="sheet" id="reactSheet" aria-label="React"><div class="grab"></div><h3>REACT</h3><div class="rgroups" id="rgroups"></div></section>
 <section class="sheet" id="leaveSheet" aria-label="Leave"><div class="grab"></div><h3>LEAVE THE GAME?</h3>
@@ -204,7 +302,7 @@
   };
   const ALL_REACTS = new Set(Object.values(REACTS).flat());
 
-  let V = null, shown = null, code = null, advancing = null;
+  let V = null, shown = null, code = null, advancing = null, drawnRound = null;
   const seenSay = {};          // uid -> last reaction time shown
   const lastT = {};            // item id -> tier we last drew (to flash other people's moves)
 
@@ -233,8 +331,8 @@
     const moved = !ro && lastT[it.id] !== undefined && lastT[it.id] !== it.t && it.by && !isMe(it.by);
     return `<span class="chip${moved ? ' moved' : ''}" data-id="${C.sid(it.id)}" style="--by:${moved ? UI.avColor(it.by) : 'transparent'}" title="${esc(it.s)}">${label(it.s)}</span>`;
   }
-  function boardHTML(ro) {
-    const all = items();
+  function boardHTML(ro, list) {
+    const all = list || items();
     return TIERS.map(t => `<div class="tier" data-tier="${t}" style="--tc:var(--t${t})"><span class="lab">${t}</span><div class="slots">${all.filter(i => i.t === t).map(i => chip(i, ro)).join('')}</div></div>`).join('');
   }
   function setHTML(el, html) { if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; } }
@@ -271,14 +369,16 @@
     $('apSide').innerHTML = ap.map(u => av(u)).join(''); $('raSide').innerHTML = ra.map(u => av(u)).join('');
     setHTML($('rboard'), boardHTML(true));
     const L = P(V.room.leader);
-    setHTML($('resBottom'), V.isLeader
+    setHTML($('resBottom'), '<button class="btn red" type="button" id="roomShare">SHARE</button>' + (V.isLeader
       ? `<button class="btn" type="button" data-do="new">NEW LIST</button><button class="btn outline" type="button" data-do="lobby">WAITING ROOM</button>`
-      : `<p class="gwait">Waiting for ${esc(L ? L.name : 'the leader')} to choose</p><button class="btn outline" type="button" data-leave>LEAVE</button>`);
+      : `<p class="gwait">Waiting for ${esc(L ? L.name : 'the leader')} to choose</p><button class="btn outline" type="button" data-leave>LEAVE</button>`));
   }
   function render() {
     if (!V || !V.room.state) return;
     document.querySelectorAll('#game .cat').forEach(e => { e.textContent = String(st().name || st().cat || '').toUpperCase(); });
     $('thSub').textContent = st().sub || '';
+    $('swapRoom').hidden = !st().theme;          // random themes only; your own theme has no CHANGE THEME
+    if (st().round !== drawnRound) { drawnRound = st().round; const c = $('thCard'); c.classList.remove('in'); void c.offsetWidth; c.classList.add('in'); }
     const p = ph();
     if (p === 'build') { drawBuild(); show('g-build'); }
     else if (p === 'vote') { drawVote(); show('g-vote'); }
@@ -324,7 +424,22 @@
   // a theme with fewer than 10 to deal is skipped (check.js warns about it)
   const THEMES = (window.CinefiedTierd || []).filter(t => t && t.id && t.name && new Set(poolOf(t)).size >= N);
   const themes = PK.deck('cf_tierd_themes', THEMES);   // no theme repeats until every one has been played
-  function newList(v, round) {
+  // the leader's own theme: the names stay on the leader's phone, the room only carries its name (settings.ownName)
+  function loadOwn() { try { const o = JSON.parse(localStorage.getItem('cf_tierd_own') || 'null'); return o && typeof o.name === 'string' && Array.isArray(o.items) ? o : null; } catch (e) { return null; } }
+  function saveOwn(o) { try { localStorage.setItem('cf_tierd_own', JSON.stringify(o)); } catch (e) {} }
+  function ownFor(v) {
+    const nm = ((v && v.room && v.room.settings) || {}).ownName, o = loadOwn();
+    return nm && o && o.name === nm && o.items.length >= MIN_OWN ? o : null;
+  }
+  const MIN_OWN = 5, MAX_OWN = 10;
+  function listOf(names) { const its = {}; names.forEach((s2, i) => { its['i' + i] = { s: s2, t: '', n: i }; }); return its; }
+  // useOwn: the first list of a game uses the leader's own theme, if they made one; NEW LIST and CHANGE THEME go random
+  function newList(v, round, useOwn) {
+    const o = useOwn ? ownFor(v) : null;
+    if (o) {
+      const L = v.room.players && v.room.players[v.room.leader];
+      return { round, own: true, name: o.name, sub: `${o.items.length} names · made by @${L ? L.name : 'the leader'}`, items: listOf(PK.shuffle(o.items.slice())) };
+    }
     const t = themes.next();
     if (!t) return { round, name: 'Tier\'d', sub: '', items: {} };
     const pick = PK.shuffle([...new Set(poolOf(t))]).slice(0, N);
@@ -335,22 +450,25 @@
   // ══ dragging (finger or mouse); the page scrolls by itself near the top and bottom ══
   let drag = null, edge = null;
   document.addEventListener('pointerdown', e => {
-    const c = e.target.closest('#g-build .chip'); if (!c || ph() !== 'build') return;
+    const c = e.target.closest('#g-build .chip, #o-rank .chip'); if (!c) return;
+    const solo = !!c.closest('#o-rank');
+    if (!solo && ph() !== 'build') return;
+    const it = (solo ? SOLO.items : items()).find(i => C.sid(i.id) === c.dataset.id); if (!it) return;
     e.preventDefault();
     const g = c.cloneNode(true); g.classList.add('ghost'); g.classList.remove('moved'); document.body.appendChild(g);
     c.classList.add('lift');
-    drag = { id: items().find(i => C.sid(i.id) === c.dataset.id).id, g, x: e.clientX, y: e.clientY };
+    drag = { id: it.id, solo, g, x: e.clientX, y: e.clientY };
     moveGhost(e);
     clearInterval(edge);
     edge = setInterval(() => {
       if (!drag) return;
       const zone = 90, h = innerHeight;
       const dy = drag.y < zone ? -(zone - drag.y) / 6 : drag.y > h - zone ? (drag.y - (h - zone)) / 6 : 0;
-      if (dy) { scrollBy(0, dy); hilite(); }
+      if (dy) { (drag.solo ? $('solo') : window).scrollBy(0, dy); hilite(); }
     }, 16);
   });
-  function zoneAt(x, y) { const el = document.elementFromPoint(x, y); return el && el.closest('#g-build .tier, #g-build .pool'); }
-  function hilite() { document.querySelectorAll('#g-build .hot').forEach(z => z.classList.remove('hot')); const z = zoneAt(drag.x, drag.y); if (z) z.classList.add('hot'); }
+  function zoneAt(x, y) { const el = document.elementFromPoint(x, y); return el && el.closest(drag && drag.solo ? '#o-rank .tier, #o-rank .pool' : '#g-build .tier, #g-build .pool'); }
+  function hilite() { document.querySelectorAll('.hot').forEach(z => z.classList.remove('hot')); const z = zoneAt(drag.x, drag.y); if (z) z.classList.add('hot'); }
   function moveGhost(e) { drag.x = e.clientX; drag.y = e.clientY; drag.g.style.left = e.clientX + 'px'; drag.g.style.top = e.clientY + 'px'; hilite(); }
   document.addEventListener('pointermove', e => { if (drag) moveGhost(e); });
   const drop = e => {
@@ -358,7 +476,8 @@
     clearInterval(edge);
     const z = e && e.type === 'pointerup' ? zoneAt(e.clientX, e.clientY) : null;
     drag.g.remove(); document.querySelectorAll('.hot').forEach(x => x.classList.remove('hot'));
-    const id = drag.id; drag = null;
+    const id = drag.id, solo = drag.solo; drag = null;
+    if (solo) { const si = SOLO.items.find(i => i.id === id); if (z && si) si.t = z.dataset.tier || ''; return drawSolo(); }
     const it = (st().items || {})[id];
     if (z && it && ph() === 'build') {
       const nt = z.dataset.tier || '';
@@ -410,6 +529,12 @@
     if (vb && ph() === 'vote') { C.updateMe({ vote: `${st().round || 1}:${vb.dataset.vote}` }).catch(() => {}); return; }
     const d = t.closest('[data-do]');
     if (d && d.dataset.do === 'new') return void C.setPhase('build', newList(V, (st().round || 1) + 1)).catch(err => UI.say(C.message(err)));
+    if (t.closest('#swapRoom')) {
+      if (!V.isLeader) return UI.say('Only the room leader can change the theme');
+      if (ph() !== 'build') return;
+      return void C.setPhase('build', newList(V, (st().round || 1) + 1)).catch(err => UI.say(C.message(err)));
+    }
+    if (t.closest('#roomShare')) return void shareRoom(t.closest('#roomShare'));
     if (d && d.dataset.do === 'lobby') return void C.setPhase('waiting', null).catch(err => UI.say(C.message(err)));
   });
 
@@ -475,6 +600,82 @@
     }
   };
 
+  // ── how to play on the Solo tab: pick a theme, rank it, share the picture ──
+  const SOLO_HOWTO = {
+    steps: [
+      { d: 4000, t: "Tap RANDOM THEME, or MAKE YOUR OWN with up to 10 names. Don't like the theme? Tap CHANGE THEME for another." },
+      { d: 5200, t: 'Drag each name into a tier, S at the top, D at the bottom.' },
+      { d: 4200, t: 'Tap DONE, then SHARE. Your list goes out as a picture.' }
+    ],
+    build(svg, K) {
+      const { el, op, pr, back, ease, lerp, Chip, Label, Ripple, WidePill } = K;
+      const TI = [['S', '#ff3f3f'], ['A', '#ff8c42'], ['B', '#ffd93d'], ['C', '#3fbf7f'], ['D', '#5b8fff']];
+      const Y = i => 70 + i * 27;
+      // the theme card on top
+      const card = el('g', {}, svg);
+      el('rect', { x: 70, y: 10, width: 180, height: 48, rx: 10, fill: 'var(--surface)', stroke: 'var(--accent2)', 'stroke-opacity': .5 }, card);
+      const tSmall = Label(svg, 'm'), tName = Label(svg, 'd');
+      const swap = el('g', { opacity: 0 }, svg);
+      el('rect', { x: -32, y: -7, width: 64, height: 14, rx: 7, fill: 'var(--surface2)', stroke: 'var(--border)' }, swap);
+      el('text', { class: 'm', 'text-anchor': 'middle', y: 2.6, 'font-size': 6, fill: 'var(--text)', 'letter-spacing': 1 }, swap, 'CHANGE THEME');
+      const setSwap = (o, press) => { swap.setAttribute('transform', `translate(160 74) scale(${(1 - .1 * press).toFixed(3)})`); op(swap, o); };
+      // the board
+      const board = el('g', {}, svg);
+      TI.forEach(([t, c], i) => {
+        el('rect', { x: 20, y: Y(i), width: 280, height: 23, rx: 6, fill: 'var(--surface)', stroke: 'var(--border)' }, board);
+        el('rect', { x: 20, y: Y(i), width: 26, height: 23, rx: 6, fill: c }, board);
+        el('text', { class: 'd', 'text-anchor': 'middle', x: 33, y: Y(i) + 16.5, 'font-size': 15, fill: '#16161f' }, board, t);
+      });
+      const names = ['Bhallaladeva', 'Pasupathi', 'Adheera', 'Bajirao', 'Sher Khan'];
+      const tierOf = [0, 1, 0, 2, 1], xOf = [92, 88, 176, 82, 168];
+      const pool = [[60, 222], [140, 222], [216, 222], [96, 240], [190, 240]];
+      const chips = names.map(() => Chip(svg));
+      const fing = el('circle', { r: 6, fill: 'var(--text)', opacity: 0 }, svg);
+      const tap = Ripple(svg), say = Chip(svg);
+      const done = WidePill(svg, 'DONE', 'var(--accent2)', 40), share = WidePill(svg, 'SHARE', 'var(--accent)', 44);
+      const frame = el('rect', { x: 14, y: 4, width: 292, height: 212, rx: 14, fill: 'none', stroke: 'var(--accent2)', 'stroke-width': 1.5, opacity: 0 }, svg);
+      const pop = (u, a) => back(pr(u, a, 260));
+      const at = i => [xOf[i], Y(tierOf[i]) + 11.5];
+      const theme = (nm, sub, o) => { tSmall.set('THEME', 160, 22, 5, 'var(--accent2)', { o }); tName.set(nm, 160, 38, 15, 'var(--text)', { o, maxW: 160 }); };
+      return (s, u) => {
+        chips.forEach(c => c.hide()); say.hide(); done.hide(); share.hide(); tap.set(0, 0, 0); op(fing, 0); op(frame, 0); setSwap(0, 0);
+        board.setAttribute('transform', ''); card.setAttribute('transform', ''); op(board, 1); op(card, 1);
+        if (s === 0) {
+          op(board, .35);
+          if (u < 2200) {
+            theme('BANGER CLIMAXES', '', pr(u, 200, 300));
+            setSwap(pr(u, 700, 300), pr(u, 1600, 120) - pr(u, 1720, 120)); tap.set(160, 74, pr(u, 1650, 600), 22);
+          } else {
+            theme('ICONIC VILLAINS', '', pr(u, 2200, 350)); setSwap(1, 0);
+            names.forEach((n, i) => chips[i].set(n, pool[i][0], pool[i][1], pop(u, 2600 + i * 150)));
+          }
+        } else if (s === 1) {
+          theme('ICONIC VILLAINS', '', 1);
+          names.forEach((n, i) => {
+            const a = 300 + i * 900, k = pr(u, a, 650), e = ease(k), from = pool[i], to = at(i);
+            const x = lerp(from[0], to[0], e), y = lerp(from[1], to[1], e);
+            chips[i].set(n, x, y, 1);
+            if (k > 0 && k < 1) { op(fing, 1); fing.setAttribute('cx', (x - 24).toFixed(1)); fing.setAttribute('cy', (y + 7).toFixed(1)); }
+          });
+        } else {
+          theme('ICONIC VILLAINS', '', 1);
+          names.forEach((n, i) => chips[i].set(n, at(i)[0], at(i)[1], 1));
+          if (u < 1200) { done.set(160, 232, pr(u, 0, 250), pr(u, 700, 120) - pr(u, 820, 120)); tap.set(160, 232, pr(u, 750, 600), 24); }
+          else {
+            // the list becomes a picture
+            const k = ease(pr(u, 1200, 600)), sc = 1 - .14 * k, dx = 160 * (1 - sc), dy = 110 * (1 - sc);
+            const T = `translate(${dx.toFixed(1)} ${dy.toFixed(1)}) scale(${sc.toFixed(3)})`;
+            board.setAttribute('transform', T); card.setAttribute('transform', T); frame.setAttribute('transform', T); op(frame, k);
+            names.forEach((n, i) => { const [x, y] = at(i); chips[i].set(n, dx + x * sc, dy + y * sc, sc); });
+            tName.set('ICONIC VILLAINS', dx + 160 * sc, dy + 38 * sc, 15 * sc, 'var(--text)', { maxW: 160 * sc }); tSmall.set('THEME', dx + 160 * sc, dy + 22 * sc, 5 * sc, 'var(--accent2)');
+            share.set(160, 232, pr(u, 1800, 250), pr(u, 2500, 120) - pr(u, 2620, 120)); tap.set(160, 232, pr(u, 2550, 600), 24);
+            if (u > 3000) say.set('Sent to the gang', 160, 232, pop(u, 3000));
+          }
+        }
+      };
+    }
+  };
+
   UI.mount({
     game: {
       howto: HOWTO,
@@ -486,20 +687,245 @@
               'When everything is placed and everyone taps DONE, the list is final.',
               "Everyone votes APPROVE or RATIO. More approves than ratios and the list is APPROVED; otherwise it's RATIO'D."],
       min: 2, max: 8,
+      modes: [
+        { id: 'online', label: 'Online', icon: '<svg viewBox="0 0 24 24"><rect x="2" y="6" width="8" height="14" rx="2"/><rect x="14" y="4" width="8" height="14" rx="2"/></svg>',
+          note: 'Rank together, then vote on the list.' },
+        { id: 'solo', label: 'Solo', icon: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6.5 8-6.5s7.2 2.5 8 6.5"/></svg>',
+          note: 'Rank it your way, then <b>share the list</b>.',
+          html: '<button class="btn" type="button" id="soloRandom">RANDOM THEME</button><button class="btn outline" type="button" id="soloOwn">MAKE YOUR OWN</button>' },
+      ],
       settings: [],
-      // no settings: the summary line becomes a note about the themes
-      wait: () => {
+      // no settings: the summary line becomes the theme box (random, or the leader's own)
+      wait: v => {
         const sm = document.getElementById('cfSummary');
-        sm.className = 'summary tnote'; sm.disabled = true;
-        sm.innerHTML = '<b>A NEW THEME EVERY LIST</b>Picked at random when the game starts. 10 names to rank each time.';
+        sm.classList.add('tdhide'); sm.disabled = true;
+        let box = document.getElementById('tdTheme');
+        if (!box) { box = document.createElement('div'); box.id = 'tdTheme'; box.className = 'tbox'; sm.after(box); }
+        const nm = (v.room.settings || {}).ownName, mine = v.isLeader && ownFor(v);
+        const html = v.isLeader
+          ? `<small>Theme</small><div class="topts"><button type="button" class="${mine ? '' : 'on'}" id="tdRandom"><b>RANDOM</b><span>A new one every list</span></button>` +
+            `<button type="button" class="${mine ? 'on' : ''}" id="tdOwn"><b>YOUR OWN</b><span>${mine ? esc(nm) : 'Make one'}</span></button></div>`
+          : nm ? `<div class="tguest"><b>${esc(nm.toUpperCase())}</b>Theme made by @${esc(((v.room.players || {})[v.room.leader] || {}).name || 'the leader')}</div>`
+          : '<div class="tguest"><b>A NEW THEME EVERY LIST</b>Picked at random when the game starts.</div>';
+        if (box.dataset.h !== html) { box.dataset.h = html; box.innerHTML = html; }
       },
       startPhase: 'build',
-      startState: v => newList(v, 1),
+      startState: v => newList(v, 1, true),
     },
     gameNames: { pictionary: 'Pictionary', imposter: 'Imposter', tictactoe: 'Tic Tac Toe', tierd: "Tier'd", cluepool: 'Clue Pool' },
-    onStart: v => { V = v; code = v.code; shown = null; advancing = null; game.classList.add('on'); V.players.forEach(p => { seenSay[p.uid] = Number(String(p.say || '0').split('|')[0]) || 0; }); render(); },
+    onStart: v => { closeSolo(); V = v; code = v.code; shown = null; advancing = null; game.classList.add('on'); V.players.forEach(p => { seenSay[p.uid] = Number(String(p.say || '0').split('|')[0]) || 0; }); render(); },
     onUpdate: v => { V = v; code = v.code; render(); },
     onLobby: () => { V = null; shown = null; closeSheets(); game.classList.remove('on'); },
+  });
+
+  // ══ ENTRY TABS: the line, the facts and the how-to follow the tab ══
+  const ENTRY = {
+    online: { p: "Rank Telugu cinema together, S to D. Then everyone votes: approved, or ratio'd?", f: ['2 to 8 players', 'Each on own phone', '~10 min'] },
+    solo: { p: 'Rank Telugu cinema your way, S to D. Then share your list.', f: ['Just you', 'Share your list', '~3 min'] },
+  };
+  let mode = 'online', soloHT = null;
+  const rulesSheet = $('rules'), coreHT = $('cfHowTo');
+  if (rulesSheet && coreHT && window.CinefiedHowTo) {
+    const host = document.createElement('div'); host.id = 'soloHowTo'; host.hidden = true; coreHT.after(host);
+    soloHT = CinefiedHowTo.create(host, SOLO_HOWTO);
+    new MutationObserver(() => { if (rulesSheet.classList.contains('open') && mode === 'solo') soloHT.play(); else soloHT.stop(); })
+      .observe(rulesSheet, { attributes: true, attributeFilter: ['class'] });
+  }
+  function setMode(m) {
+    if (!ENTRY[m]) return;
+    mode = m;
+    const hero = document.querySelector('#s-entry .hero');
+    if (hero) { hero.querySelector('p').textContent = ENTRY[m].p; hero.querySelector('.facts').innerHTML = ENTRY[m].f.map(x => `<span class="fact">${esc(x)}</span>`).join(''); }
+    if (soloHT) { $('soloHowTo').hidden = m !== 'solo'; coreHT.hidden = m === 'solo'; }
+  }
+  document.addEventListener('click', e => { const t = e.target.closest('#cinefied-ui .seg [data-mode]'); if (t) setMode(t.dataset.mode); });
+  // opened from the Solo shelf (tierd.html?mode=solo): start on the Solo tab
+  if (new URLSearchParams(location.search).get('mode') === 'solo') { const tab = document.querySelector('#cinefied-ui .seg [data-mode="solo"]'); if (tab) tab.click(); }
+
+  // ══ SOLO ═════════════════════════════════════════════════════
+  const SOLO = { name: '', sub: '', random: false, items: [] };
+  let mkFor = 'solo', picBlob = null, picFor = '';
+  function openSolo(id) {
+    $('solo').classList.add('on');
+    document.querySelectorAll('#solo .os').forEach(s => s.classList.toggle('on', s.id === id));
+    $('solo').scrollTo(0, 0);
+  }
+  function closeSolo() { $('solo').classList.remove('on'); document.querySelectorAll('#solo .os').forEach(s => s.classList.remove('on')); }
+  function soloStart(name, sub, names, random) {
+    SOLO.name = name; SOLO.sub = sub; SOLO.random = random;
+    SOLO.items = names.map((s2, i) => ({ id: 'i' + i, s: s2, t: '' }));
+    picBlob = null;
+    drawSolo(); openSolo('o-rank');
+    const c = $('oCard'); c.classList.remove('in'); void c.offsetWidth; c.classList.add('in');
+  }
+  function soloRandom() {
+    const t = themes.next(); if (!t) return UI.say('No themes to rank right now');
+    soloStart(t.name, subOf(t), PK.shuffle([...new Set(poolOf(t))]).slice(0, N), true);
+  }
+  function drawSolo() {
+    $('oName').textContent = SOLO.name.toUpperCase(); $('oSub').textContent = SOLO.sub;
+    $('swapSolo').hidden = !SOLO.random;
+    $('oBoard').innerHTML = boardHTML(false, SOLO.items);
+    $('oPool').innerHTML = SOLO.items.filter(i => !i.t).map(i => chip(i, true)).join('');
+    const left = SOLO.items.filter(i => !i.t).length;
+    $('oDone').disabled = left > 0; $('oDone').textContent = left ? `PLACE ${left} MORE` : 'DONE';
+  }
+  async function soloDone() {
+    openSolo('o-share');
+    $('oPic').hidden = true; $('oPicWait').hidden = false; $('oPicWait').textContent = 'Making the picture…';
+    const tiers = {}; TIERS.forEach(t => { tiers[t] = SOLO.items.filter(i => i.t === t).map(i => i.s); });
+    try {
+      picBlob = await picture({ name: SOLO.name, by: 'RANKED BY @' + C.getName().toUpperCase(), tiers });
+      picFor = SOLO.name;
+      $('oPic').src = URL.createObjectURL(picBlob); $('oPic').hidden = false; $('oPicWait').hidden = true;
+    } catch (e) { $('oPicWait').textContent = "Couldn't make the picture"; }
+  }
+
+  // ── make your own (solo, or the leader's theme for the room) ──
+  let own = loadOwn() || { name: '', items: [] };
+  function openMake(forWhat) {
+    mkFor = forWhat;
+    $('mkFor').textContent = forWhat === 'room' ? 'For this room' : 'Solo';
+    $('mkUse').textContent = forWhat === 'room' ? 'USE THIS THEME' : 'RANK THESE';
+    $('mkName').value = own.name || ''; $('mkAdd').value = '';
+    drawMake(); openSolo('o-make');
+  }
+  function drawMake() {
+    const n = own.items.length;
+    $('mkNames').innerHTML = own.items.map((x, i) => `<span class="mk-nm"><span>${esc(x)}</span><button type="button" data-rm="${i}" aria-label="Remove ${esc(x)}">×</button></span>`).join('');
+    $('mkCnt').innerHTML = n < MIN_OWN ? `<b>${n}</b> of ${MAX_OWN} · add at least ${MIN_OWN - n} more` : `<b>${n}</b> of ${MAX_OWN}`;
+    $('mkUse').disabled = n < MIN_OWN || !$('mkName').value.trim();
+    $('mkAdd').disabled = n >= MAX_OWN; $('mkAdd').placeholder = n >= MAX_OWN ? "That's 10. Remove one to add another" : 'Type a name, tap +';
+    $('mkPlus').disabled = n >= MAX_OWN || !$('mkAdd').value.trim();
+  }
+  function addName() {
+    const v = $('mkAdd').value.trim().replace(/\s+/g, ' '); if (!v || own.items.length >= MAX_OWN) return;
+    if (own.items.some(x => x.toLowerCase() === v.toLowerCase())) return UI.say('Already on the list');
+    own.items.push(v); $('mkAdd').value = ''; drawMake(); $('mkAdd').focus();
+  }
+  $('mkAdd').addEventListener('input', drawMake);
+  $('mkAdd').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addName(); } });
+  $('mkName').addEventListener('input', () => { own.name = $('mkName').value; drawMake(); });
+  $('mkName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('mkAdd').focus(); } });
+  async function useOwn() {
+    own.name = $('mkName').value.trim().replace(/\s+/g, ' ').slice(0, 30);
+    if (!own.name || own.items.length < MIN_OWN) return;
+    saveOwn(own);
+    if (mkFor === 'room') {
+      try { await C.updateSettings({ ownName: own.name }); closeSolo(); UI.say('Theme set for this room'); }
+      catch (err) { UI.say(C.message(err)); }
+      return;
+    }
+    if (C.played) { try { C.played('tierd'); } catch (e) {} }
+    soloStart(own.name, `${own.items.length} names · your own theme`, PK.shuffle(own.items.slice()), false);
+  }
+
+  // ══ SHARING: the list as a picture (1080 wide, 4:5 or taller) ══
+  async function picture(o) {
+    if (document.fonts) { try { await Promise.all([document.fonts.load('80px "Bebas Neue"'), document.fonts.load('30px "DM Mono"')]); } catch (e) {} }
+    const W = 1080, P = 64, cv = document.createElement('canvas'), x = cv.getContext('2d');
+    const TC = { S: '#ff3f3f', A: '#ff8c42', B: '#ffd93d', C: '#3fbf7f', D: '#5b8fff' };
+    const D = '"Bebas Neue", Impact, sans-serif', M = '"DM Mono", ui-monospace, monospace';
+    const rr = (X, Y, w, h, r) => { x.beginPath(); if (x.roundRect) x.roundRect(X, Y, w, h, r); else x.rect(X, Y, w, h); };
+    const sp = v => { if ('letterSpacing' in x) x.letterSpacing = v; };
+    const fit = (txt, max) => { if (x.measureText(txt).width <= max) return txt; while (txt.length > 1 && x.measureText(txt + '…').width > max) txt = txt.slice(0, -1); return txt + '…'; };
+    // rows: wrap each tier's names into lines
+    x.font = `30px ${M}`;
+    const inner = W - P * 2 - 124 - 24;
+    const rows = TIERS.map(t => {
+      const lines = [[]]; let w = 0;
+      (o.tiers[t] || []).forEach(n => {
+        const label = fit(n, inner - 36), cw = x.measureText(label).width + 36;
+        if (w + cw > inner && lines[lines.length - 1].length) { lines.push([]); w = 0; }
+        lines[lines.length - 1].push([label, cw]); w += cw + 12;
+      });
+      return { t, lines, h: Math.max(100, lines.length * 66 + 34) };
+    });
+    // the theme name, big, on as many lines as it needs
+    x.font = `140px ${D}`; sp('4px');
+    const tl = [''];
+    o.name.toUpperCase().split(' ').forEach(wd => { const tryL = (tl[tl.length - 1] + ' ' + wd).trim(); if (x.measureText(tryL).width > W - P * 2 && tl[tl.length - 1]) tl.push(wd); else tl[tl.length - 1] = tryL; });
+    const titleH = tl.length * 130, verdictH = o.verdict ? 70 : 0, byH = o.byLines ? o.byLines.length * 40 + 20 : 0;
+    const H = Math.max(1350, P + 70 + titleH + 30 + verdictH + rows.reduce((a, r) => a + r.h + 16, 0) + byH + 120);
+    cv.width = W; cv.height = H;
+    x.fillStyle = '#0a0a0f'; x.fillRect(0, 0, W, H);
+    const g = x.createRadialGradient(W, 0, 0, W, 0, 900); g.addColorStop(0, 'rgba(255,140,66,.22)'); g.addColorStop(1, 'rgba(255,140,66,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    let y = P + 20;
+    x.textBaseline = 'middle'; x.font = `500 26px ${M}`; sp('8px'); x.fillStyle = '#ff8c42'; x.fillText("TIER'D", P, y);
+    if (o.by) { x.textAlign = 'right'; sp('4px'); x.fillStyle = '#7070a0'; x.fillText(fit(o.by, W - P * 2 - 200), W - P, y); x.textAlign = 'left'; }
+    y += 46; x.textBaseline = 'top'; x.font = `140px ${D}`; sp('4px'); x.fillStyle = '#e8e8f0';
+    tl.forEach(l => { x.fillText(l, P, y); y += 130; });
+    if (o.verdict) {
+      y += 6; x.font = `64px ${D}`; sp('4px'); x.fillStyle = o.verdict === 'APPROVED' ? '#3fffa0' : '#ff3f3f'; x.fillText(o.verdict, P, y);
+      const vw = x.measureText(o.verdict).width; x.font = `26px ${M}`; sp('1px'); x.fillStyle = '#7070a0'; x.fillText(o.votes || '', P + vw + 24, y + 22);
+      y += verdictH;
+    }
+    y += 24; sp('0px');
+    rows.forEach(r => {
+      rr(P, y, 110, r.h, 18); x.fillStyle = TC[r.t]; x.fill();
+      x.fillStyle = '#16161f'; x.font = `76px ${D}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(r.t, P + 55, y + r.h / 2 + 4); x.textAlign = 'left';
+      rr(P + 124, y, W - P * 2 - 124, r.h, 18); x.fillStyle = '#13131a'; x.fill();
+      x.font = `30px ${M}`;
+      const top = y + (r.h - (r.lines.length * 66 - 12)) / 2;
+      r.lines.forEach((ln, li) => { let cx = P + 124 + 12; ln.forEach(([n, cw]) => {
+        rr(cx, top + li * 66, cw, 54, 12); x.fillStyle = '#1c1c28'; x.fill(); x.strokeStyle = '#2a2a3d'; x.lineWidth = 2; x.stroke();
+        x.fillStyle = '#e8e8f0'; x.fillText(n, cx + 18, top + li * 66 + 28); cx += cw + 12; }); });
+      y += r.h + 16;
+    });
+    if (o.byLines) { y += 10; x.textBaseline = 'top'; x.font = `26px ${M}`; x.fillStyle = '#7070a0'; o.byLines.forEach(l => { x.fillText(l, P, y); y += 40; }); }
+    y = H - P - 10; x.textBaseline = 'alphabetic';
+    x.font = `26px ${M}`; sp('0px'); x.fillStyle = '#7070a0'; x.fillText('Rank yours on cinefied-9f6a3.web.app', P, y);
+    x.font = `56px ${D}`; x.textAlign = 'right'; sp('4px');
+    const fw = x.measureText('FIED').width; x.fillStyle = '#ff3f3f'; x.fillText('FIED', W - P, y); x.fillStyle = '#e8e8f0'; x.fillText('CINE', W - P - fw - 4, y);
+    return new Promise((res, rej) => cv.toBlob(b => (b ? res(b) : rej(new Error('no picture'))), 'image/png'));
+  }
+  // the phone's share menu with the picture; where that can't share files, the picture downloads
+  async function sharePic(blob, name) {
+    const file = new File([blob], 'tierd-' + (name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'list') + '.png', { type: 'image/png' });
+    const text = `My Tier'd list: ${name}. Rank yours on Cinefied: https://cinefied-9f6a3.web.app`;
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], text }); } catch (e) { if (e && e.name !== 'AbortError') UI.say("Couldn't open sharing"); }
+      return;
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+    UI.say('Picture saved');
+  }
+  // the room's list: the verdict and everyone who voted on it
+  async function shareRoom(btn) {
+    if (!V || btn.classList.contains('busy')) return;
+    btn.classList.add('busy'); btn.textContent = 'MAKING THE PICTURE…';
+    try {
+      const s = st(), f = s.final || {}, ap = Object.values(f).filter(v => v === 'ap').length, ra = Object.values(f).filter(v => v === 'ra').length;
+      const tiers = {}; TIERS.forEach(t => { tiers[t] = items().filter(i => i.t === t).map(i => i.s); });
+      const who = Object.keys(f).map(u => '@' + nameOf(u)).filter(n => n !== '@Player');
+      const shown = who.slice(0, 6), more = who.length - shown.length;
+      const byLines = []; let line = 'Ranked by ';
+      shown.forEach((n, i) => { const add = n + (i < shown.length - 1 ? ', ' : more > 0 ? ` and ${more} more` : ''); if ((line + add).length > 52 && line !== 'Ranked by ') { byLines.push(line.trim()); line = ''; } line += add; });
+      byLines.push(line.trim());
+      const blob = await picture({ name: String(s.name || "Tier'd"), by: 'ROOM VERDICT', verdict: ap > ra ? 'APPROVED' : "RATIO'D", votes: `${ap} approve · ${ra} ratio`, tiers, byLines });
+      await sharePic(blob, String(s.name || 'list'));
+    } catch (e) { UI.say("Couldn't make the picture"); }
+    btn.classList.remove('busy'); btn.textContent = 'SHARE';
+  }
+
+  // ══ SOLO touches ═════════════════════════════════════════════
+  document.addEventListener('click', e => {
+    const t = e.target;
+    if (t.closest('#soloRandom')) { if (C.played) { try { C.played('tierd'); } catch (er) {} } return soloRandom(); }
+    if (t.closest('#soloOwn')) return openMake('solo');
+    if (t.closest('#tdOwn')) return openMake('room');
+    if (t.closest('#tdRandom')) { if (V) return; return void C.updateSettings({ ownName: null }).catch(err => UI.say(C.message(err))); }
+    if (!t.closest('#solo')) return;
+    if (t.closest('#mkBack')) return closeSolo();
+    if (t.closest('#mkPlus')) return addName();
+    const rm = t.closest('[data-rm]'); if (rm) { own.items.splice(+rm.dataset.rm, 1); saveOwn(own); return drawMake(); }
+    if (t.closest('#mkUse') && !$('mkUse').disabled) return void useOwn();
+    if (t.closest('#oStop')) return closeSolo();
+    if (t.closest('#swapSolo')) { const placed = SOLO.items.some(i => i.t); soloRandom(); if (placed) UI.say('New theme. Your placements were cleared'); return; }
+    if (t.closest('#oDone') && !$('oDone').disabled) return void soloDone();
+    if (t.closest('#oEdit') || t.closest('#oEdit2')) return openSolo('o-rank');
+    if (t.closest('#oAgain')) return soloRandom();
+    if (t.closest('#oShare') && picBlob) return void sharePic(picBlob, picFor);
   });
 })();
 </script>
