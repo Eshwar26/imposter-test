@@ -471,6 +471,22 @@
     return bestCache[uid];
   }
 
+  // Your friends' Daily results for today, spoiler-free (the server writes them): [{ uid, username, av, p }]
+  // p is { puzzleId: result } for the puzzles they have finished today. null for guests (no friends).
+  async function friendsToday() {
+    await init();
+    if (me.guest) return null;
+    let F = {}; try { F = (await db.ref('friends/' + me.uid).get()).val() || {}; } catch (e) { return []; }
+    const today = dayKey();
+    const rows = await Promise.all(Object.keys(F).map(async uid => {
+      let p = null; try { p = (await db.ref('users/' + uid).get()).val(); } catch (e) { p = null; }
+      if (!p || !p.username) return null;
+      const dd = p.pub && p.pub.dd;
+      return { uid, username: p.username, av: p.av || '', p: dd && dd.k === today ? (dd.p || {}) : {} };
+    }));
+    return rows.filter(Boolean);
+  }
+
   // Watch your friends, requests and sent requests. cb gets
   // { friends: [{uid, username, av, on, at, game, phase}], requests: [{uid, username, av}], sent: {uid: true} }
   function watchFriends(cb) {
@@ -795,7 +811,7 @@
     // friends
     friendsCall, searchPlayers, playerCard, watchFriends, alerts, gameName, pageOf: PAGE_OF,
     // streak titles
-    TITLES, titleOf, nextTitle, titleHTML, bestOf,
+    TITLES, titleOf, nextTitle, titleHTML, bestOf, friendsToday,
     // rooms
     createRoom, joinRoom, resume, leave, kick, updateSettings, setPhase, updateMe, referee, txnState,
     onChange, message, esc, sid,
