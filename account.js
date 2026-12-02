@@ -23,6 +23,7 @@ const RESERVED = new Set(['admin', 'cinefied', 'midnightlabs', 'midnight_labs', 
 const AV_COLORS = 8;
 const AV_ICONS = ['letter', 'clapper', 'reel', 'popcorn', 'camera', 'ticket', 'mic', 'mask', 'star', 'megaphone'];
 
+const { weekKey } = require('./holrun.js');
 const PHOTO_HOST = 'https://lh3.googleusercontent.com/';
 const PHOTO_RE = /^[A-Za-z0-9_\-\/=.]{10,180}$/;
 
@@ -59,6 +60,7 @@ function makeAccount({ db, now, isGuest, deleteUser, photoOf }) {
     if (me.renamedAt && now() - me.renamedAt < RENAME_MS) return { ok: false, error: 'too_soon', next: me.renamedAt + RENAME_MS };
     if (!(await grab(name, uid))) return { ok: false, error: 'taken' };
     const up = { [`users/${uid}/username`]: name, [`users/${uid}/renamedAt`]: now() };
+    await onBoard(uid, up, 'n', name);
     if ((await db.get(`usernames/${me.username}`)) === uid) up[`usernames/${me.username}`] = null;   // free the old name
     await db.update(up);
     return { ok: true, username: name, renamedAt: up[`users/${uid}/renamedAt`] };
@@ -84,6 +86,12 @@ function makeAccount({ db, now, isGuest, deleteUser, photoOf }) {
     return PHOTO_RE.test(path) ? path : null;
   }
 
+  // Higher or Lower: a player on this week's leaderboard shows their new name or picture there too
+  async function onBoard(uid, up, key, val) {
+    const wk = weekKey(now());
+    if (await db.get(`hol/w/${wk}/${uid}`)) up[`hol/w/${wk}/${uid}/${key}`] = val;
+  }
+
   async function setAv(uid, data) {
     const av = String(data.av || '');
     const me = await db.get(`users/${uid}`);
@@ -91,12 +99,16 @@ function makeAccount({ db, now, isGuest, deleteUser, photoOf }) {
     if (av === 'g') {
       const path = await googlePhoto(uid);
       if (!path) return { ok: false, error: 'no_photo' };
-      await db.update({ [`users/${uid}/av`]: 'g', [`photo/${uid}`]: path });
+      const up = { [`users/${uid}/av`]: 'g', [`photo/${uid}`]: path };
+      await onBoard(uid, up, 'av', 'g');
+      await db.update(up);
       return { ok: true, av: 'g', photo: path };
     }
     const m = /^(\d):([a-z]+)$/.exec(av);
     if (!m || +m[1] >= AV_COLORS || !AV_ICONS.includes(m[2])) return { ok: false, error: 'bad_av' };
-    await db.update({ [`users/${uid}/av`]: m[0], [`photo/${uid}`]: null });
+    const up = { [`users/${uid}/av`]: m[0], [`photo/${uid}`]: null };
+    await onBoard(uid, up, 'av', m[0]);
+    await db.update(up);
     return { ok: true, av: m[0] };
   }
 
