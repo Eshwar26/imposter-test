@@ -459,7 +459,7 @@
       startPhase: 'play',
       startState: () => ({ gid: Date.now() + Math.random().toString(36).slice(2, 6), cycle: 0, scene: 1, th: pickTheme(), live: true }),
     },
-    gameNames: { pictionary: 'Pictionary', imposter: 'Imposter', tictactoe: 'Tic Tac Toe', tierd: "Tier'd", likely: "Who's More Likely", wavelength: 'Wavelength', blindspot: 'Blindspot', cluepool: 'Clue Pool', lines: 'Lines' },
+    gameNames: { pictionary: 'Pictionary', imposter: 'Imposter', tictactoe: 'Tic Tac Toe', tierd: "Tier'd", likely: "Who's More Likely", wavelength: 'Wavelength', blindspot: 'Out of Sight', cluepool: 'Clue Pool', lines: 'Lines' },
     onStart: v => { V = v; code = v.code; gameId = null; game.classList.add('on'); render(); keepOpen(v); },
     onUpdate: v => { V = v; code = v.code; render(); keepOpen(v); },
     onLobby: () => { V = null; gameId = null; mine = null; busy = false; shownTheme = null; dropWake(); closeSheet(); game.classList.remove('on'); },
