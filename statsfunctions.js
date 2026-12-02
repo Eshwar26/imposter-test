@@ -1,4 +1,4 @@
-/* Cinefied stats · v0.2.0
+/* Cinefied stats · v0.3.0
    Games played and Daily streaks, kept in the player's account.
    Only the server writes stats/, so counts and streaks can't be edited by hand.
 
@@ -9,6 +9,9 @@
      stats/{uid}/pz/{puz}          = { cur, best, last }   days in a row for each puzzle
      stats/{uid}/imported          = true once this player's old phone history was copied in
      users/{uid}/pub               = { gp, st }   games played and streak, shown on your profile card to others
+     users/{uid}/pub/dd            = { k: day, p: { hol: {s}, dlg|sto|cast: {w, t}, hang: {w, m} } }
+                                     today's Daily, spoiler-free (scores and tries only, never guesses or answers),
+                                     so friends can compare once they've played it too
 
    Actions (called from core.js through the "stats" function):
      played { game }   +1 game played
@@ -85,7 +88,16 @@ function makeStats({ db, now }) {
     const streak = run(keys);
     const pz = {};
     for (const p of PUZ) pz[p] = run(keys.filter(k => all[k] && all[k][p]));
-    await db.update({ [`stats/${uid}/streak`]: streak, [`stats/${uid}/pz`]: pz, [`users/${uid}/pub/st`]: streak });
+    // today's results without the guesses, for friends
+    const t = all[today] || {}, dp = {};
+    for (const p of PUZ) {
+      const r = t[p]; if (!r || !r.done) continue;
+      if (p === 'hol') dp[p] = { s: Number.isInteger(r.s) ? r.s : 0 };
+      else if (p === 'hang') dp[p] = { w: r.win ? 1 : 0, m: Number.isInteger(r.m) ? r.m : 0 };
+      else dp[p] = { w: r.win ? 1 : 0, t: Array.isArray(r.g) ? Math.min(3, r.g.length) : 0 };
+    }
+    await db.update({ [`stats/${uid}/streak`]: streak, [`stats/${uid}/pz`]: pz, [`users/${uid}/pub/st`]: streak,
+                      [`users/${uid}/pub/dd`]: { k: today, p: dp } });
     return { ok: true, streak, saved: n };
   }
 
