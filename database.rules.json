@@ -35,6 +35,21 @@
         ".read": "auth != null && auth.uid === $uid"
       }
     },
+    "hol": {
+      "w": {
+        "$wk": {
+          ".read": "auth != null",
+          ".indexOn": [
+            "s"
+          ]
+        }
+      },
+      "me": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid"
+        }
+      }
+    },
     "inbox": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
