@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0f">
-<title>Blindspot · Cinefied</title>
+<title>Out of Sight · Cinefied</title>
 <script src="core/analytics.js?v=1.0.0"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -314,7 +314,7 @@
   UI.mount({
     game: {
       howto: HOWTO,
-      id: 'blindspot', name: 'Blindspot', shelf: 'Play together', color: 'var(--blue)', glyph: 'B',
+      id: 'blindspot', name: 'Out of Sight', shelf: 'Play together', color: 'var(--blue)', glyph: 'O',
       pitch: "A name on your forehead. Everyone can see it except you.",
       facts: ['2 to 12 players', 'Each on own phone', 'No timer'],
       rules: ['Each phone shows one name. Hold it on your forehead, screen facing out.',
@@ -326,7 +326,7 @@
       startPhase: 'play',
       startState: v => ({ cat: CATS[(v.room.settings || {}).cat] ? v.room.settings.cat : 'actors', gid: Date.now() + Math.random().toString(36).slice(2, 6), cycle: 0 }),
     },
-    gameNames: { pictionary: 'Pictionary', imposter: 'Imposter', tictactoe: 'Tic Tac Toe', tierd: "Tier'd", likely: "Who's More Likely", wavelength: 'Wavelength', blindspot: 'Blindspot' },
+    gameNames: { pictionary: 'Pictionary', imposter: 'Imposter', tictactoe: 'Tic Tac Toe', tierd: "Tier'd", likely: "Who's More Likely", wavelength: 'Wavelength', blindspot: 'Out of Sight' },
     onStart: v => {
       V = v; code = v.code; gameId = null; game.classList.add('on'); render();
       // friends can join while the game is going (the leader opens the room)
