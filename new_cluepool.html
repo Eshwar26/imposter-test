@@ -177,13 +177,17 @@
     const mv = DECK.next(); if (!mv) return;
     played++;
     cur = { mv, h: pickHints(mv), open: 0 };
+    // the old answer fades out with its own name still on it; the new name goes in only on SHOW ANSWER
     $('slot').classList.remove('open');
-    $('ans').textContent = mv.n.toUpperCase(); $('year').textContent = mv.y || '';
     $('count').textContent = 'MOVIE ' + played;
     draw(true);
   }
   function more() { if (!cur || cur.open >= 3) return; cur.open++; draw(true); }
-  function showAns() { if (cur) $('slot').classList.add('open'); }
+  function showAns() {
+    if (!cur) return;
+    $('ans').textContent = cur.mv.n.toUpperCase(); $('year').textContent = cur.mv.y || '';
+    $('slot').classList.add('open');
+  }
   function onNext() {
     if (busy || !cur) return;
     if (!$('slot').classList.contains('open')) { busy = true; showAns(); setTimeout(() => { busy = false; nextMovie(); }, 1500); }
@@ -200,13 +204,101 @@
   function show(id) { document.querySelectorAll('#game .gs').forEach(s => s.classList.toggle('on', s.id === id)); }
 
   // ── how to play: the animated steps (drawn by core/howto.js) ──
-  const HOWTO = CinefiedHowTo.templates.readGuess({
-    c: 'var(--blue)', t1: 'Press START. The hero clue shows first.', t2: 'Tap NEXT CLUE for a sharper one. Guess the movie before the clues run out.',
-    head: 'GUESS THE MOVIE', gap: 10,
-    lines: [['STARRING', 'm', 4.6, '#9a9ab8'], ['MAHESH BABU', 'd', 9, '#fff']],
-    lines2: [['STARRING', 'm', 4.6, '#9a9ab8'], ['MAHESH BABU', 'd', 9, '#fff'], ['MUSIC', 'm', 4.6, '#9a9ab8'], ['MANI SHARMA', 'd', 9, '#fff']],
-    guesses: ['Athadu?', 'Pokiri!', 'Okkadu?'], mine: 'Dookudu?', right: 1, answer: 'POKIRI'
-  });
+  /* ═════════ shared bits for both scenes ═════════ */
+  function outPill(K, svg, txt, w, dashed) {
+    const g = K.el('g', { opacity: 0 }, svg);
+    K.el('rect', { x: -w / 2, y: -7, width: w, height: 14, rx: 7, fill: 'none', stroke: '#3a3a52', 'stroke-width': .9, 'stroke-dasharray': dashed ? '2 1.6' : 'none' }, g);
+    K.el('text', { class: 'm', 'text-anchor': 'middle', y: 2.6, 'font-size': 6, fill: dashed ? '#7070a0' : '#e8e8f0', 'letter-spacing': 1.2 }, g, txt);
+    return { hide() { K.op(g, 0); }, set(x, y, o = 1, press = 0) { g.setAttribute('transform', `translate(${x} ${y}) scale(${(1 - .1 * press).toFixed(3)})`); K.op(g, K.cl(o)); } };
+  }
+  // one clue row on a phone: a small label, the clue under it (or faint dots while locked)
+  function clueRow(K, svg, x, kSize, vSize, maxW) {
+    const k = K.Label(svg, 'm'), v = K.Label(svg, 'm');
+    return {
+      hide() { k.hide(); v.hide(); },
+      set(y, kind, val, open, o, c) {
+        k.set(open ? kind : 'CLUE', x, y - 4.2, kSize, open ? c : '#5a5a7a', { o, maxW });
+        v.set(open ? val : '·  ·  ·', x, y + 3.6, vSize, open ? '#e8e8f0' : '#4a4a66', { o, maxW });
+      }
+    };
+  }
+
+  const HOWTO = {
+    steps: [
+      { d: 3000, t: 'Press START. The hero is the first clue.' },
+      { d: 5600, t: 'Stuck? Tap NEXT CLUE for a sharper one: genre, then music, then a song or a scene. Everyone guesses out loud.' },
+      { d: 4800, t: 'Guess before the clues run out. Tap SHOW ANSWER to check, then NEXT MOVIE.' }
+    ],
+    build(svg, K) {
+      const { el, op, pr, back, Phone, Player, Chip, Label, Ripple, WidePill } = K;
+      const C = 'var(--blue)', PX = 160, PY = 112, PS = 3.5;
+      const ROWS = [['STARRING', 'Mahesh Babu'], ['GENRE', 'Action thriller'], ['MUSIC', 'Mani Sharma'], ['SONG', 'Jagadame']];
+      const NEXT = ['STARRING', 'Allu Arjun'];
+      const rowY = i => 64 + i * 22;
+      const pl = el('g', {}, svg);
+      const AVC = ['var(--accent2)', 'var(--blue)', 'var(--purple)', 'var(--yellow)'];
+      const F = [[40, 66], [280, 66], [280, 172]], FC = [[40, 32], [280, 32], [280, 208]];
+      const friends = F.map((p, i) => Player(pl, p[0], p[1], 'SBA'[i], AVC[i + 1]));
+      const reader = Player(pl, 40, 172, 'R', AVC[0]);
+      const ph = Phone(svg); ph.screen('#13131a');
+      const head = Label(svg, 'm');
+      const lines = [0, 1, 2, 3, 4].map(() => el('rect', { x: 124, width: 72, height: .5, fill: '#2a2a3d', opacity: 0 }, svg));
+      const rows = ROWS.map(() => clueRow(K, svg, PX, 3.6, 6.4, 70));
+      const more = outPill(K, svg, 'NEXT CLUE', 46), none = outPill(K, svg, 'NO MORE CLUES', 54, true), show = outPill(K, svg, 'SHOW ANSWER', 52);
+      const next = WidePill(svg, 'NEXT MOVIE', C, 54);
+      const ans = Label(svg, 'd'), uline = el('rect', { x: PX - 8, width: 16, height: 1.2, fill: C, opacity: 0 }, svg);
+      const tap = Ripple(svg), chips = [0, 1, 2].map(() => Chip(svg)), mine = Chip(svg);
+      const pop = (u, a) => back(pr(u, a, 260));
+      const drawRows = (n, u, freshAt, o = 1, list = ROWS) => {
+        lines.forEach((l, i) => { op(l, o); l.setAttribute('y', rowY(i) - 11); });
+        rows.forEach((r, i) => r.set(rowY(i), list[i] ? list[i][0] : '', list[i] ? list[i][1] : '', i < n, o * (i === n - 1 && freshAt != null ? pr(u, freshAt, 300) : 1), C));
+      };
+      return (s, u) => {
+        rows.forEach(r => r.hide()); lines.forEach(l => op(l, 0)); [more, none, show].forEach(p => p.hide()); next.hide();
+        [ans, head].forEach(l => l.hide()); op(uline, 0); chips.forEach(c => c.hide()); mine.hide(); tap.set(0, 0, 0);
+        ph.at(PX, PY, PS); reader.set({ ring: 1 }); friends.forEach(f => f.set());
+        head.set('GUESS THE MOVIE', PX, 48, 4.4, '#9a9ab8');
+        if (s === 0) {
+          friends.forEach(f => f.set({ o: .2 }));
+          ph.at(PX, PY, PS * (.85 + .15 * back(pr(u, 0, 500))));
+          head.set('GUESS THE MOVIE', PX, 48, 4.4, '#9a9ab8', { o: pr(u, 400, 300) });
+          drawRows(1, u, 700, pr(u, 500, 300));
+          more.set(PX, 164, pr(u, 1200, 300));
+        } else if (s === 1) {
+          friends.forEach((f, i) => f.set({ o: Math.min(1, .2 + pr(u, i * 120, 400)) }));
+          const T = [500, 2000, 3500];                          // three taps on NEXT CLUE
+          const n = 1 + T.filter(t => u >= t + 150).length;
+          const lastTap = T.filter(t => u >= t).pop();
+          drawRows(n, u, n > 1 ? T[n - 2] + 150 : null);
+          if (n < 4) more.set(PX, 164, 1, lastTap != null ? pr(u, lastTap, 120) - pr(u, lastTap + 120, 120) : 0);
+          else none.set(PX, 164, pr(u, T[2] + 300, 300));
+          if (lastTap != null) tap.set(PX, 164, pr(u, lastTap, 600), 26);
+          // guesses come in as the clues get sharper
+          const G = [['Athadu?', 1100, 0], ['Okkadu?', 2700, 1], ['Pokiri!', 4300, 2]];
+          G.forEach(([g, a, i]) => { if (u > a) { chips[i].set(g, FC[i][0], FC[i][1], pop(u, a)); friends[i].set({ ring: u < a + 900 ? 1 : 0 }); } });
+        } else {
+          const G = [['Athadu?', 0], ['Okkadu?', 1], ['Pokiri!', 2]];
+          if (u < 3600) {
+            drawRows(4, u, null);
+            G.forEach(([g, i]) => chips[i].set(g, FC[i][0], FC[i][1], 1));
+            mine.set('Pokiri?', 40, 208, 1);
+            if (u < 1000) { show.set(PX, 164, 1, pr(u, 600, 120) - pr(u, 720, 120)); tap.set(PX, 164, pr(u, 650, 600), 26); }
+            else {
+              ans.set('POKIRI', PX, 160, 12, '#e8e8f0', { s: pop(u, 1000), maxW: 70 });
+              op(uline, pr(u, 1200, 250)); uline.setAttribute('y', 167.5);
+              if (u > 1300) { friends[2].set({ ring: 1, ringC: C }); reader.set({ ring: 1, ringC: C }); }
+              next.set(PX, 180, pr(u, 2200, 250), pr(u, 2900, 120) - pr(u, 3020, 120));
+              tap.set(PX, 180, pr(u, 2950, 600), 26);
+            }
+          } else {
+            // a new movie: the hero first again
+            drawRows(1, u, 3700, 1, [NEXT, ...ROWS.slice(1)]);
+            more.set(PX, 164, pr(u, 3900, 300));
+          }
+        }
+      };
+    }
+  };
 
   const HT = CinefiedHowTo.create($('howto'), HOWTO);
   const openSheet = () => { $('rulesSheet').classList.add('open'); $('scrim').classList.add('open'); HT.play(); };
