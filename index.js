@@ -46,6 +46,8 @@ const account = makeAccount({
   // a guest = signed in without Google (Firebase anonymous sign-in)
   isGuest: async uid => (await admin.auth().getUser(uid)).providerData.length === 0,
   deleteUser: uid => admin.auth().deleteUser(uid),
+  // the photo of the Google account this player signed in with ('' if none)
+  photoOf: async uid => { const u = await admin.auth().getUser(uid); const g = u.providerData.find(p => p.providerId === 'google.com'); return (g && g.photoURL) || u.photoURL || ''; },
   db: dbTools,
 });
 
