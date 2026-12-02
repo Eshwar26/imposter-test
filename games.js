@@ -3,13 +3,14 @@
   'use strict';
   const CODE_RE = /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/;
   function makeGames(env, parts) {
-    // parts: { Referee, ImposterWords, Pictionary, PictionaryMovies, Wavelength, WavelengthScales }
+    // parts: { Referee, ImposterWords, Pictionary, PictionaryMovies, Wavelength, WavelengthScales, CluePool, CluePoolMovies, CluePoolNames }
     const games = {
       imposter: parts.Referee.makeReferee(Object.assign({}, env, { words: parts.ImposterWords })),
       pictionary: parts.Pictionary.makePictionary(Object.assign({}, env, { movies: parts.PictionaryMovies })),
     };
     if (parts.Wavelength) games.wavelength = parts.Wavelength.makeWavelength(Object.assign({}, env, { scales: parts.WavelengthScales }));
-    if (parts.CluePool) games.cluepool = parts.CluePool.makeCluePool(Object.assign({}, env, { movies: parts.CluePoolMovies, names: parts.CluePoolNames }));
+    // Clue Clash (1 v 1) runs on the old Clue Pool referee, functions/cluepool.js
+    if (parts.CluePool) games.clueclash = parts.CluePool.makeCluePool(Object.assign({}, env, { movies: parts.CluePoolMovies, names: parts.CluePoolNames }));
     async function which(code) {
       if (!CODE_RE.test(String(code || ''))) return null;
       const g = await env.db.get(`rooms/${code}/game`);
