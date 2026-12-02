@@ -312,7 +312,12 @@
   const nameOf = u => (V && V.room.players[u] && V.room.players[u].name) || (st().names || {})[u] || 'Player';
   const isMe = u => V && u === V.me;
   const iDraw = () => V && st().drawer === V.me;
-  const av = (u, cls) => `<span class="pfp${cls ? ' ' + cls : ''}" style="--pc:${isMe(u) ? 'linear-gradient(135deg,var(--accent),var(--accent2))' : UI.avColor(u)}">${UI.initial(nameOf(u))}</span>`;
+  // a player's picture (their photo, colour and icon, or letter), from their seat in the room
+  const pic = u => {
+    const a = C.avatar(((V && V.room.players[u]) || {}).av, nameOf(u));
+    return { bg: a.bg || (isMe(u) ? 'linear-gradient(135deg,var(--accent),var(--accent2))' : UI.avColor(u)), html: a.html };
+  };
+  const av = (u, cls) => { const a = pic(u); return `<span class="pfp${cls ? ' ' + cls : ''}" style="--pc:${a.bg}">${a.html}</span>`; };
   const now = () => Date.now() + skew;
 
   function show(id) {
@@ -479,7 +484,9 @@
   }
   function drawWait() {
     const s = st(), d = s.drawer;
-    $('pickerAv').outerHTML = av(d, 'big').replace('<span ', '<span id="pickerAv" ');
+    const a = pic(d), el = $('pickerAv');
+    el.style.setProperty('--pc', a.bg);
+    if (el.dataset.h !== a.html) { el.dataset.h = a.html; el.innerHTML = a.html; }
     $('pickerName').textContent = `${nameOf(d).toUpperCase()} IS PICKING`;
     $('upnext').innerHTML = '';
   }
