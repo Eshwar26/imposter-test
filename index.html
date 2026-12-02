@@ -287,6 +287,28 @@
   .icons button.on svg{stroke:#fff}
   .del-in{width:100%;margin-top:14px;background:var(--surface2);border:1.5px solid var(--border);border-radius:14px;padding:13px 14px;color:var(--text);font-family:var(--mono);font-size:16px;outline:none}
 
+  /* streak titles */
+  .me-card .mt{margin-top:8px;border:0;background:none;padding:0;cursor:pointer}
+  .me-card .mt:empty{display:none}
+  .nextt{display:block;width:calc(100% - 40px);margin:10px 20px 0;border-radius:16px;border:1px solid var(--border);background:var(--surface);box-shadow:var(--lift);padding:12px 14px;cursor:pointer;color:var(--text);text-align:left;font-family:var(--mono)}
+  .nextt .row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:11.5px}
+  .nextt .row span{color:var(--muted)}
+  .nextt .trk{height:5px;border-radius:3px;background:var(--surface2);margin-top:10px;overflow:hidden}
+  .nextt .trk i{display:block;height:100%;border-radius:3px;background:var(--tc)}
+  .nextt em{display:block;font-style:normal;font-size:10.5px;color:var(--muted);margin-top:8px}
+  .ladder{margin-top:14px;display:grid;gap:8px}
+  .lrow{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;border:1px solid var(--border);background:var(--surface2)}
+  .lrow .d{font-family:var(--display);font-size:22px;width:40px;text-align:right;color:var(--muted);line-height:1}
+  .lrow .d small{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:1px}
+  .lrow .g{flex:1;min-width:0}
+  .lrow .st{font-size:10px;letter-spacing:1px;color:var(--muted);text-transform:uppercase}
+  .lrow.lock .cf-tb{filter:grayscale(1);opacity:.45}
+  .lrow.now{border-color:color-mix(in srgb,var(--tc) 55%,var(--border))}
+  .lrow.now .st{color:var(--tc)}
+  .frow b .cf-tb{margin-left:6px;vertical-align:1px}
+  .pcard .ptl{margin-top:8px}
+  .pcard .ptl:empty{display:none}
+
   /* friends */
   .fsearch{position:relative;margin:14px 20px 0}
   .fsearch span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px}
@@ -508,6 +530,7 @@
     <div class="me-card">
       <button class="avwrap" type="button" id="avBtn" aria-label="Change picture"><span class="avatar" id="meAv"></span><span class="pen"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span></button>
       <h2 id="meName"></h2>
+      <button class="mt" type="button" id="meTitle" data-ladder aria-label="Streak titles"></button>
       <div class="tagrow" id="meTags"></div>
       <div class="acts">
         <button class="pill" type="button" id="renameBtn"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>USERNAME</button>
@@ -526,6 +549,7 @@
       <span class="flame"><svg viewBox="0 0 24 24"><path d="M12 2c1 3.5-1.5 5.2-1.5 8 0 1.4.9 2.5 2.2 2.5 1.6 0 2.3-1.4 2.1-3.2 2.2 1.6 3.7 4.2 3.7 7A6.5 6.5 0 0 1 12 22a6.5 6.5 0 0 1-6.5-6.5C5.5 10.8 9.6 7.6 12 2z"/></svg></span>
       <div><div class="n" id="stN">0<span>DAYS</span></div><small id="stT">Play any Daily puzzle today to start your streak.</small></div>
     </div>
+    <button class="nextt" type="button" id="nextT" data-ladder hidden></button>
 
     <div class="sec-label">GAMES</div>
     <div class="stats">
@@ -619,6 +643,13 @@
 
 <section class="sheet" id="sh-f" aria-label="Friend"><div class="grab"></div><div id="shFBody"></div></section>
 
+<section class="sheet" id="sh-titles" aria-label="Streak titles">
+  <div class="grab"></div>
+  <h3>STREAK TITLES</h3>
+  <p class="sub">Play any Daily puzzle every day. Your best streak unlocks a title, and it's yours for good, even if the streak breaks. Your highest title shows next to your name.</p>
+  <div class="ladder" id="ladder"></div>
+</section>
+
 <section class="sheet" id="sh-out" aria-label="Sign out">
   <div class="grab"></div>
   <h3>SIGN OUT?</h3>
@@ -630,7 +661,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-functions-compat.js"></script>
-<script src="core/core.js?v=0.4.0"></script>
+<script src="core/core.js?v=0.6.0"></script>
 <script>
 
   // ═════════════ GAMES (edit here) ═════════════
@@ -969,6 +1000,7 @@
     $('stN').innerHTML = n + '<span>' + (n === 1 ? 'DAY' : 'DAYS') + '</span>';
     $('stT').innerHTML = n ? 'Days in a row you played a Daily puzzle.<br>Best ever: <b>' + S.best + (S.best === 1 ? ' day' : ' days') + '</b>'
       : S.best ? 'Play a Daily puzzle today to start a new streak.<br>Best ever: <b>' + S.best + (S.best === 1 ? ' day' : ' days') + '</b>' : 'Play any Daily puzzle today to start your streak.';
+    drawTitle(n, S.best);
     const top = Object.keys(S.games).filter(k => GAME_NAME[k] && S.games[k] > 0).sort((a, b) => S.games[b] - S.games[a]);
     $('gTotal').textContent = S.total;
     $('gFav').textContent = top.length ? GAME_NAME[top[0]][0] : '—';
@@ -976,6 +1008,30 @@
       : '<div class="emptyg">Your most played games show up here.</div>';
   }
   C.onMe(() => { if (cur === 'profile') drawStats(); });
+
+  // ── streak titles: from your best-ever streak, kept for good ──
+  let myBest = 0;
+  function drawTitle(n, best){
+    myBest = best || 0;
+    const t = C.titleOf(myBest), nx = C.nextTitle(myBest);
+    $('meTitle').innerHTML = C.titleHTML(t);
+    const b = $('nextT'); b.hidden = false;
+    b.style.setProperty('--tc', (nx || t).c);
+    b.innerHTML = nx
+      ? `<div class="row"><span>Next title</span>${C.titleHTML(nx, 'sm')}</div><div class="trk"><i style="width:${Math.min(100, Math.round(n / nx.d * 100))}%"></i></div>`
+        + `<em>${nx.d - n} more ${nx.d - n === 1 ? 'day' : 'days'} in a row · tap to see every title</em>`
+      : `<div class="row"><span>Every title unlocked</span>${C.titleHTML(t, 'sm')}</div><em>You're at the top · tap to see every title</em>`;
+  }
+  function openLadder(){
+    const t = C.titleOf(myBest);
+    $('ladder').innerHTML = C.TITLES.map(x => {
+      const got = myBest >= x.d, now = t && t.n === x.n;
+      return `<div class="lrow${got ? '' : ' lock'}${now ? ' now' : ''}" style="--tc:${x.c}"><span class="d">${x.d}<small>DAYS</small></span>
+        <div class="g">${C.titleHTML(x)}</div><span class="st">${now ? 'Showing' : got ? 'Unlocked' : 'Locked'}</span></div>`;
+    }).join('');
+    openSheet('sh-titles');
+  }
+  document.addEventListener('click', e => { if (e.target.closest('[data-ladder]')) openLadder(); });
 
   // ── your picture ──
   let pick = { c: 0, i: 'letter' };
@@ -1047,7 +1103,7 @@
       const st = f.on && f.game ? `<small class="fplay">${f.phase === 'waiting' ? 'In ' + esc(C.gameName(f.game)) + ' room' : 'Playing ' + esc(C.gameName(f.game))}</small>` : f.on ? '<small>Online</small>' : `<small>Last seen ${ago(f.at)}</small>`;
       const act = f.on && f.game ? (f.phase === 'waiting' ? (asked[f.uid] ? '<button class="mb done" disabled>ASKED</button>' : `<button class="mb ask" data-ask="${f.uid}">ASK TO JOIN</button>`) : '<span class="live" aria-hidden="true"></span>')
         : f.on ? `<button class="mb" data-invite="${f.uid}">INVITE</button>` : '';
-      return `<div class="frow${f.on ? '' : ' off'}" data-fmenu="${f.uid}">${pfHTML(f.av, f.username, f.uid, f.on)}<div class="grow"><b>@${esc(f.username)}</b>${st}</div>${act}</div>`;
+      return `<div class="frow${f.on ? '' : ' off'}" data-fmenu="${f.uid}">${pfHTML(f.av, f.username, f.uid, f.on)}<div class="grow"><b>@${esc(f.username)}${C.titleHTML(f.best || 0, 'sm')}</b>${st}</div>${act}</div>`;
     };
     const group = (t, list) => list.length ? `<div class="sec-label">${t} <em>${list.length}</em></div><div class="flist2">${list.map(row).join('')}</div>` : '';
     const reqs = FST.requests.length ? `<div class="sec-label">REQUESTS <em>${FST.requests.length}</em></div><div class="flist2">${FST.requests.map(r =>
@@ -1081,7 +1137,7 @@
       : req ? `<button class="bigbtn" data-accept="${uid}">ACCEPT REQUEST</button><button class="bigbtn outline" data-decline="${uid}">DECLINE</button>`
       : FST.sent[uid] ? `<button class="bigbtn done" disabled>REQUEST SENT</button><button class="bigbtn outline" data-cancel="${uid}">CANCEL REQUEST</button>`
       : `<button class="bigbtn" data-add="${uid}">ADD FRIEND</button>`;
-    sheetF(`<div class="pcard"><span class="avatar" style="${a.bg ? 'background:' + a.bg : ''}">${a.html}</span><h3>@${esc(p.username.toUpperCase())}</h3>
+    sheetF(`<div class="pcard"><span class="avatar" style="${a.bg ? 'background:' + a.bg : ''}">${a.html}</span><h3>@${esc(p.username.toUpperCase())}</h3><div class="ptl">${C.titleHTML(p.best || 0)}</div>
       ${since ? `<div class="tagrow"><span class="tagp">Playing since ${since}</span></div>` : ''}
       <div class="nums"><div><b>${p.streak}</b><small>Day streak</small></div><div><b>${p.games}</b><small>Games played</small></div></div></div>
       ${btn}${isFriend(uid) || req ? '' : '<p class="sub" style="text-align:center;margin-top:10px">They become your friend once they accept.</p>'}`);
@@ -1089,7 +1145,7 @@
   function friendMenu(uid){
     const f = FST.friends.find(x => x.uid === uid); if (!f) return;
     const a = C.avatar(f.av, f.username);
-    sheetF(`<div class="pcard"><span class="avatar" style="${a.bg ? 'background:' + a.bg : ''}">${a.html}</span><h3>@${esc(f.username.toUpperCase())}</h3></div>
+    sheetF(`<div class="pcard"><span class="avatar" style="${a.bg ? 'background:' + a.bg : ''}">${a.html}</span><h3>@${esc(f.username.toUpperCase())}</h3><div class="ptl">${C.titleHTML(f.best || 0)}</div></div>
       <button class="bigbtn outline" data-remove="${uid}">REMOVE FRIEND</button>
       <button class="bigbtn red" data-block="${uid}">BLOCK</button>
       <p class="sub" style="text-align:center;margin-top:10px">Block removes @${esc(f.username)} and stops them sending you requests or invites.</p>`);
@@ -1138,6 +1194,7 @@
     friendsMode();
     C.alerts({ say, openFriends: () => showTab('friends') });
     if (location.hash === '#friends' || location.hash === '#profile') { const t = location.hash.slice(1); history.replaceState(null, '', location.pathname); showTab(t); }
+    if (location.hash === '#titles') { history.replaceState(null, '', location.pathname); showTab('profile'); drawStats().then(openLadder); }
   }).catch(() => { if (!ME.username) showPick(); say("You seem to be offline"); });
 
   // ── Profile ──
