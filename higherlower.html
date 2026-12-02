@@ -239,8 +239,25 @@
     await core();
     if (!force && board && Date.now() - boardAt < 20000) return board;
     const snap = await firebase.database().ref('hol/w/' + H.weekKey(Date.now())).get();
-    board = order(snap.val()); boardAt = Date.now();
+    const list = order(snap.val());
+    await latest(list);
+    board = list; boardAt = Date.now();
     return board;
+  }
+  // The board keeps the name and picture a player had when they set their score. Show the ones they have now
+  // (for the rows on screen: the top 20 and you), in case they changed them since.
+  const people = {};
+  async function latest(list) {
+    const show = list.filter((e, i) => i < 20 || e.uid === C.me.uid);
+    await Promise.all(show.map(async e => {
+      const c = people[e.uid];
+      if (!c || Date.now() - c.at > 120000) {
+        let u = null; try { u = (await firebase.database().ref('users/' + e.uid).get()).val(); } catch (x) { u = null; }
+        people[e.uid] = { at: Date.now(), u };
+      }
+      const u = people[e.uid].u;
+      if (u && u.username) { e.n = u.username; e.av = u.av || ''; }
+    }));
   }
   function mine(list) { const i = list.findIndex(e => C && e.uid === C.me.uid); return i < 0 ? null : { i, e: list[i] }; }
   function drawHome(list) {
