@@ -1,6 +1,7 @@
 /* Cinefied cloud referee · Cloud Functions (2nd gen), Singapore.
    The game rules are in referee.js (Imposter), pictionary.js, wavelength.js and cluepool.js.
-   Usernames are in account.js, games played and Daily streaks in stats.js, friends in friends.js. This file only connects them to Firebase. */
+   Usernames are in account.js, games played and Daily streaks in stats.js, friends in friends.js,
+   the Higher or Lower weekly leaderboard in hol.js. This file only connects them to Firebase. */
 const { onCall, HttpsError } = require('firebase-functions/v2/https');
 const { onValueDeleted } = require('firebase-functions/v2/database');
 const { onSchedule } = require('firebase-functions/v2/scheduler');
@@ -11,6 +12,7 @@ const { makeGames } = require('./games.js');
 const { makeAccount } = require('./account.js');
 const { makeStats } = require('./stats.js');
 const { makeFriends } = require('./friends.js');
+const { makeHol, weekKey } = require('./hol.js');
 const PARTS = {
   Referee: require('./referee.js'), ImposterWords: require('./words.js'),
   Pictionary: require('./pictionary.js'), PictionaryMovies: require('./pictionary-words.js'),
@@ -56,6 +58,12 @@ const friends = makeFriends({
   db: dbTools,
 });
 
+const hol = makeHol({
+  now: () => Date.now(),
+  seed: () => crypto.randomInt(1, 2147483647),
+  db: dbTools,
+});
+
 // Every phone talks to the referee through this one door.
 exports.referee = onCall({ cors: true }, async request => {
   if (!request.auth || !request.auth.uid) throw new HttpsError('unauthenticated', 'signin');
@@ -80,6 +88,12 @@ exports.friends = onCall({ cors: true }, async request => {
   return friends.handle(request.auth.uid, request.data || {});
 });
 
+// Higher or Lower: hand out a run, and check a finished one for the weekly leaderboard.
+exports.hol = onCall({ cors: true }, async request => {
+  if (!request.auth || !request.auth.uid) throw new HttpsError('unauthenticated', 'signin');
+  return hol.handle(request.auth.uid, request.data || {});
+});
+
 // A player left or was removed: let the round move on (or stop it if it cannot continue).
 exports.playerGone = onValueDeleted({ ref: '/rooms/{code}/players/{uid}', instance: INSTANCE }, event => referee.playerGone(event.params.code));
 
@@ -95,4 +109,9 @@ exports.sweep = onSchedule({ schedule: 'every 60 minutes', timeZone: 'Asia/Kolka
   const up = {};
   snap.forEach(child => { up[`rooms/${child.key}`] = null; up[`private/${child.key}`] = null; up[`secret/${child.key}`] = null; up[`draw/${child.key}`] = null; up[`asks/${child.key}`] = null; });
   if (Object.keys(up).length) await db.ref().update(up);
+  // Higher or Lower: keep the last 8 weeks of leaderboards
+  const old = await db.ref('hol/w').orderByKey().endAt(weekKey(Date.now() - 8 * 7 * 24 * 60 * 60 * 1000)).limitToFirst(5).once('value');
+  const gone = {};
+  old.forEach(child => { gone[`hol/w/${child.key}`] = null; });
+  if (Object.keys(gone).length) await db.ref().update(gone);
 });
