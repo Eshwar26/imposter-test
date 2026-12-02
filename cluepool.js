@@ -1,9 +1,13 @@
 /* ════════════════════════════════════════════════════════════════
-   Clue Pool referee · the rules of the game, run on the server.
+   Clue Clash referee · the rules of the game, run on the server.
+   (The file keeps its old name, cluepool.js. Clue Pool itself is now
+   the one-phone game in public/cluepool.html and needs no server.)
 
-   Two teams race to guess the same hidden movie. The hero clue is
-   free; three more hints cost a token each and open only when every
-   online teammate asks. Hint 1 is vague (genre, place, hero's job or
+   Two sides race to guess the same hidden movie. In Clue Clash each
+   side is one player, so a hint opens on one tap and a guess locks in
+   at once; the team rules below still work, they just never come up.
+   The hero clue is free; three more hints cost a token each and open
+   only when every online teammate asks. Hint 1 is vague (genre, place, hero's job or
    the characters), hint 2 is the music director or director, hint 3
    is sharp (a famous scene, a song or the characters). Which one of
    each is picked at random when the round is dealt, the same for both
@@ -20,7 +24,7 @@
 (function (root) {
   'use strict';
 
-  const GAME = 'cluepool';
+  const GAME = 'clueclash';   // the room's game name (this file was the Clue Pool team game)
   const TOKENS = 7, HINTS = 3, ROUND_MS = 120000, EARLY = 400;
   const ROUNDS = [3, 5, 7];
   const CODE_RE = /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/;
