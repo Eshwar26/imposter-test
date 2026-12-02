@@ -18,9 +18,9 @@
   'use strict';
 
   const GAME = 'pictionary';
-  const MIN = 3, LEAST = 2;               // 3 to start, the game stops below 2
+  const MIN = 2, LEAST = 2;               // 2 to start, the game stops below 2
   const PICK_MS = 15000, OVER_MS = 6000;  // time to pick a movie, pause after a turn
-  const TIMES = [60, 80, 100], ROUNDS = [1, 2, 3];
+  const TIMES = [150], ROUNDS = [1, 2, 3];   // every turn is 150 seconds (no setting)
   const MULT = { easy: 1, medium: 1.5, hard: 2 };
   const CODE_RE = /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/;
   const KEY_RE = /^[A-Za-z0-9_-]{1,128}$/;
@@ -125,7 +125,7 @@
           if (ps.length < MIN) return { ok: false, error: 'few' };
           for (let k = ps.length - 1; k > 0; k--) { const j = env.rng(k + 1); [ps[k], ps[j]] = [ps[j], ps[k]]; }
           const s = room.settings || {};
-          st = { round: 1, total: ROUNDS.includes(Number(s.rounds)) ? Number(s.rounds) : 2, time: TIMES.includes(Number(s.time)) ? Number(s.time) : 80,
+          st = { round: 1, total: ROUNDS.includes(Number(s.rounds)) ? Number(s.rounds) : 2, time: TIMES.includes(Number(s.time)) ? Number(s.time) : 150,
                  order: ps.join(','), turn: 0, drawer: ps[0], scores: {}, drawPts: {}, used: {} };
         } else {
           const nx = nextDrawer(room);
