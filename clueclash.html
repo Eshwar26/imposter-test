@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0f">
+<title>Clue Clash · Cinefied</title>
+<script src="core/analytics.js?v=1.0.0"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="core/core.css?v=0.2.3">
+<style>
+  /* Clue Clash: 1 v 1, each on own phone. Same hidden movie, 7 tokens each, hints cost a token, first right guess wins the round.
+     Entry page and waiting room come from the core. Every screen fits the phone: nothing scrolls. */
+  :root{--c:var(--accent)}
+  [hidden]{display:none!important}
+  #game{display:none}
+  #game.on{display:block}
+  #game .gs{display:none;height:100vh;height:var(--app-h,100dvh);overflow:hidden;flex-direction:column;max-width:460px;margin:0 auto;position:relative;
+      padding:calc(12px + env(safe-area-inset-top,0px)) 18px calc(16px + env(safe-area-inset-bottom,0px))}
+  #game .gs.on{display:flex}
+  #game .gs.in{animation:fwd .42s cubic-bezier(.2,.7,.2,1) both}
+
+  .mid{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;line-height:1;min-width:0}
+  .mid b{font-family:var(--display);font-weight:400;font-size:19px;letter-spacing:2.5px;white-space:nowrap}
+  .mid small{font-size:10px;letter-spacing:1.5px;color:var(--muted);white-space:nowrap;max-width:56vw;overflow:hidden;text-overflow:ellipsis}
+  .ring{position:relative;width:40px;height:40px;flex:none}
+  .ring svg{width:40px;height:40px;transform:rotate(-90deg)}
+  .ring circle{fill:none;stroke-width:2}
+  .ring .bg{stroke:var(--border)} .ring .fg{stroke:var(--c);stroke-dasharray:113;transition:stroke-dashoffset .25s linear}
+  .ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:10.5px;font-weight:400;font-variant-numeric:tabular-nums}
+  .ring.low b{color:var(--accent)}
+
+  /* tokens: a thin bar under each name */
+  .score{display:flex;justify-content:space-between;align-items:center;margin:clamp(10px,1.8dvh,16px) 0 clamp(12px,2.2dvh,18px);font-size:10px;letter-spacing:1.5px;color:var(--muted)}
+  .score .p{display:flex;flex-direction:column;gap:7px;min-width:0}
+  .score .p.r{align-items:flex-end}
+  .score .p span{display:flex;align-items:baseline;gap:6px;max-width:38vw;text-transform:uppercase}
+  .score .p span em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .score .p span b{font-family:var(--display);font-weight:400;font-size:17px;color:var(--text)}
+  .score .p.me span{color:var(--text)}
+  .tk{width:clamp(80px,26vw,110px);height:2px;background:var(--border);border-radius:1px;overflow:hidden}
+  .tk i{display:block;height:100%;background:var(--muted);transition:width .4s}
+  .me .tk i{background:var(--c)}
+  .r .tk{transform:scaleX(-1)}
+  .vs{font-family:var(--display);font-size:15px;color:var(--border)}
+
+  /* the clues: a numbered list with thin lines, no boxes */
+  .list{display:flex;flex-direction:column}
+  .it{display:flex;align-items:baseline;gap:12px;padding:clamp(8px,1.5dvh,12px) 2px;border-top:1px solid var(--border)}
+  .it:last-child{border-bottom:1px solid var(--border)}
+  .it i{font-style:normal;font-family:var(--display);font-size:16px;color:var(--muted);width:14px;flex:none}
+  .it small{font-size:9px;letter-spacing:1.8px;color:var(--muted);text-transform:uppercase;width:68px;flex:none}
+  .it span{font-size:13.5px;line-height:1.4;flex:1;min-width:0}
+  .it.on i{color:var(--c)}
+  .it.off span{color:color-mix(in srgb,var(--muted) 45%,transparent);letter-spacing:3px}
+  .it.new{animation:in .5s cubic-bezier(.2,.8,.2,1)}
+  @keyframes in{from{opacity:0;transform:translateY(6px)}}
+
+  .pill{align-self:center;border:1px solid var(--border);background:none;color:var(--text);font-family:var(--mono);font-size:11.5px;letter-spacing:2.5px;
+        padding:11px 20px;border-radius:999px;cursor:pointer;display:flex;gap:10px;align-items:center;margin-top:clamp(10px,1.8dvh,14px);flex:none}
+  .pill small{font-size:10px;letter-spacing:1px;color:var(--muted)}
+  .pill:active{transform:scale(.97)}
+  .pill[disabled]{color:var(--muted);cursor:default;border-style:dashed;transform:none}
+  .tried{font-size:10.5px;color:var(--muted);margin-top:10px;min-height:15px;text-align:center;flex:none}
+  .tried s{color:var(--text);opacity:.6;margin-left:6px}
+  .gap{flex:1;min-height:6px}
+  .final{text-align:center;font-size:11px;color:var(--muted);margin-bottom:8px;flex:none}
+  .final b{display:block;font-family:var(--display);font-weight:400;font-size:20px;letter-spacing:2px;color:var(--c)}
+  .note{text-align:center;font-size:11.5px;color:var(--muted);line-height:1.6;flex:none}
+  .note b{color:var(--text);font-weight:500}
+
+  /* your guess */
+  .guess{display:flex;flex-direction:column;gap:8px;flex:none}
+  .sugg{display:flex;flex-direction:column;justify-content:flex-end;min-height:clamp(30px,8dvh,64px)}
+  .sugg button{text-align:left;background:none;border:0;border-left:2px solid transparent;color:var(--muted);font-family:var(--mono);font-size:13px;padding:6px 10px;cursor:pointer}
+  .sugg button.sel{color:var(--text);border-left-color:var(--c)}
+  .sugg button b{color:var(--text);font-weight:500}
+  .inp{display:flex;gap:8px;align-items:center;border-bottom:1.5px solid var(--border);padding:8px 2px}
+  .inp:focus-within{border-color:var(--c)}
+  .inp input{flex:1;background:none;border:0;color:var(--text);font-family:var(--mono);font-size:16px;outline:none;min-width:0}
+  .inp input::placeholder{color:var(--muted)}
+  .go{background:var(--c);color:#fff;box-shadow:none}
+  .go[disabled]{background:var(--surface2);color:var(--muted)}
+  /* keyboard open while typing: hide the clues so the guess box stays in view */
+  #g-round.kb .list,#g-round.kb #hintBtn,#g-round.kb .tried,#g-round.kb .final{display:none}
+
+  /* a quick message after a guess */
+  .flash{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;pointer-events:none;
+         background:color-mix(in srgb,var(--bg) 94%,transparent);animation:fl 1.5s ease-out both}
+  .flash b{font-family:var(--display);font-weight:400;font-size:56px;letter-spacing:3px;line-height:1}
+  .flash b::after{content:"";display:block;width:40px;height:2px;background:var(--fc,var(--c));margin:8px auto 0}
+  .flash span{font-size:11.5px;color:var(--muted)}
+  @keyframes fl{0%{opacity:0}10%,75%{opacity:1}100%{opacity:0}}
+
+  /* round result + game over */
+  .rv{text-align:center;margin:clamp(14px,4dvh,34px) 0 clamp(14px,3dvh,24px);flex:none}
+  .rv small{font-size:10.5px;letter-spacing:3px;color:var(--muted)}
+  .rv h1{font-family:var(--display);font-weight:400;font-size:clamp(38px,min(12vw,7.5dvh),58px);letter-spacing:2px;line-height:1;margin-top:6px;text-wrap:balance}
+  .rv h1::after{content:"";display:block;width:34px;height:2px;background:var(--c);margin:8px auto 6px}
+  .rv p{font-size:11px;color:var(--muted)}
+  .res{display:flex;border-top:1px solid var(--border);border-bottom:1px solid var(--border);flex:none}
+  .res > div{flex:1;padding:clamp(10px,2dvh,16px) 6px;text-align:center;display:flex;flex-direction:column;gap:5px;min-width:0}
+  .res > div + div{border-left:1px solid var(--border)}
+  .res small{font-size:9.5px;letter-spacing:2px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .res b{font-family:var(--display);font-weight:400;font-size:clamp(32px,6dvh,42px);line-height:1}
+  .res .w b{color:var(--c)} .res .w small{color:var(--text)}
+  .res span{font-size:10.5px;color:var(--muted);line-height:1.5}
+  .res span s{text-decoration:none;opacity:.7}
+  .hist{display:flex;flex-direction:column;margin-top:clamp(10px,2dvh,16px);min-height:0;overflow:hidden}
+  .hr{display:flex;gap:10px;align-items:center;font-size:12px;padding:clamp(6px,1.2dvh,9px) 2px;border-top:1px solid var(--border)}
+  .hr:last-child{border-bottom:1px solid var(--border)}
+  .hr i{font-style:normal;font-family:var(--display);font-size:15px;color:var(--muted);width:24px}
+  .hr span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hr b{font-family:var(--display);font-weight:400;font-size:17px;width:32px;text-align:center;color:var(--muted)}
+  .hr b.me{color:var(--c)}
+  .bottom{display:flex;flex-direction:column;gap:10px;margin-top:12px;flex:none}
+  .gwait{text-align:center;font-size:12px;color:var(--muted);padding:12px 0}
+  .gwait::after{content:"";animation:dots 1.4s steps(4) infinite}
+  #leaveSheet p{font-size:12px;color:var(--muted);line-height:1.6;margin-top:6px}
+  @media (prefers-reduced-motion:reduce){#game .gs.in,.it.new,.flash{animation:none}}
+</style>
+</head>
+<body>
+<div class="app" id="game">
+  <!-- THE ROUND -->
+  <section class="gs" id="g-round">
+    <div class="bar" style="height:44px">
+      <button class="icon-btn" type="button" data-leave aria-label="Leave"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="mid"><b class="rno"></b><small id="vsTag"></small></div>
+      <div class="ring" id="ring"><svg viewBox="0 0 40 40"><circle class="bg" cx="20" cy="20" r="18"/><circle class="fg" cx="20" cy="20" r="18"/></svg><b></b></div>
+    </div>
+    <div class="score" id="score"></div>
+    <div class="list" id="list"></div>
+    <button class="pill" type="button" id="hintBtn"></button>
+    <div class="tried" id="tried"></div>
+    <div class="gap"></div>
+    <div class="final" id="finalTag" hidden><b>FINAL GUESS</b>Right +1 · wrong −1</div>
+    <div class="guess" id="guessBox" hidden>
+      <div class="sugg" id="sugg"></div>
+      <div class="inp"><input id="q" placeholder="Type the movie…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"></div>
+      <button class="btn go" type="button" id="guessBtn" disabled>GUESS</button>
+    </div>
+    <div id="act"></div>
+  </section>
+
+  <!-- END OF A ROUND -->
+  <section class="gs" id="g-rev">
+    <div class="bar" style="height:44px">
+      <button class="icon-btn" type="button" data-leave aria-label="Leave"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="mid"><b class="rno"></b><small id="revSub"></small></div>
+      <span style="width:40px"></span>
+    </div>
+    <div class="rv"><small>THE MOVIE WAS</small><h1 id="revMovie"></h1><p id="revInfo"></p></div>
+    <div class="res" id="revRes"></div>
+    <div class="gap"></div>
+    <div class="bottom" id="revBottom"></div>
+  </section>
+
+  <!-- GAME OVER -->
+  <section class="gs" id="g-end">
+    <div class="bar" style="height:44px">
+      <button class="icon-btn" type="button" data-leave aria-label="Leave"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="mid"><b>GAME OVER</b><small id="endSub"></small></div>
+      <span style="width:40px"></span>
+    </div>
+    <div class="rv" id="champ"></div>
+    <div class="res" id="endRes"></div>
+    <div class="hist" id="hist"></div>
+    <div class="gap"></div>
+    <div class="bottom" id="endBottom"></div>
+  </section>
+</div>
+
+<div class="scrim" id="gScrim"></div>
+<section class="sheet" id="leaveSheet" aria-label="Leave"><div class="grab"></div><h3>LEAVE THE CLASH?</h3>
+  <p>If you leave, the game ends for both of you.</p>
+  <div class="two"><button class="btn outline" type="button" data-stay>STAY</button><button class="btn" type="button" id="leaveYes">LEAVE</button></div></section>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-functions-compat.js"></script>
+<script src="data/movies.js?v=1.0.0"></script>
+<script src="core/core.js?v=0.5.0"></script>
+<script src="core/howto.js?v=0.2.0"></script>
+<script src="core/core-ui.js?v=0.5.0"></script>
+<script>
+(() => {
+  'use strict';
+  const C = Cinefied, UI = CinefiedUI, esc = C.esc;
+  const $ = id => document.getElementById(id);
+  const game = $('game');
+  // every movie you can guess: all titles in data/movies.js (typing an other name, aka, finds the title too)
+  const isText = x => typeof x === 'string' && x.trim() !== '';
+  const MOV = (Array.isArray(window.CinefiedMovies) ? window.CinefiedMovies : []).filter(m => m && isText(m.title))
+    .map(m => ({ n: m.title.trim(), s: [m.title, ...(Array.isArray(m.aka) ? m.aka : [])].filter(isText).map(x => x.trim().toLowerCase()) }));
+  const KIND = { genre: 'Genre', place: 'Set in', job: "Hero's job", roles: 'Characters', music: 'Music', director: 'Director', scene: 'Scene', song: 'Song' };
+  const TOKENS = 7, ROUND_MS = 120000;   // same as functions/cluepool.js
+
+  let V = null, shown = null, skew = 0, pick = null, lastDeal = null, lastLog = 0, lastHints = 0, lastPhase = null, onlineSig = '';
+  const busy = new Set(), asked = new Set(), flashed = new Set();
+  const now = () => Date.now() + skew;
+
+  function fitViewport() {
+    const h = window.visualViewport ? window.visualViewport.height : innerHeight;
+    document.documentElement.style.setProperty('--app-h', Math.round(h) + 'px');
+    if (window.visualViewport) scrollTo(0, 0);
+  }
+  if (window.visualViewport) visualViewport.addEventListener('resize', fitViewport);
+  addEventListener('resize', fitViewport);
+
+  // ── helpers over the room. The server calls the two sides "teams" A and B: here each team is one player. ──
+  const st = () => (V && V.room.state) || {};
+  const ph = () => (V ? V.room.phase : null);
+  const P = u => V.room.players[u];
+  const nameOf = u => (P(u) && P(u).name) || (st().names || {})[u] || 'Player';
+  const isMe = u => V && u === V.me;
+  const myTeam = () => (st().team || {})[V.me] || null;
+  const other = t => (t === 'A' ? 'B' : 'A');
+  const card = () => (V.private && V.private[st().deal]) || null;
+  const uidOf = t => Object.keys(st().team || {}).find(u => st().team[u] === t) || null;
+  const whoT = t => { const u = uidOf(t); return u ? (isMe(u) ? 'You' : nameOf(u)) : 'Opponent'; };
+  function setHTML(el, html) { if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; } }
+  function show(id) {
+    if (shown === id) return;
+    shown = id;
+    document.querySelectorAll('#game .gs').forEach(s => { s.classList.toggle('on', s.id === id); s.classList.toggle('in', s.id === id); });
+  }
+  const MSG = { bad_movie: 'Pick a movie from the list', tried: 'You already tried that one', no_hint: 'No hint left', teams: 'Need 2 players to start' };
+  async function ask(action, extra) {
+    if (busy.has(action)) return {};
+    busy.add(action);
+    const r = await C.referee(action, extra);
+    busy.delete(action);
+    if (!r.ok && MSG[r.error]) UI.say(MSG[r.error]);
+    else if (!r.ok && !['phase', 'noop', 'abort', 'stale'].includes(r.error)) UI.say(C.message({ code: r.error }));
+    return r;
+  }
+  function flash(big, small, color) {
+    const s = document.querySelector('#game .gs.on'); if (!s) return;
+    const d = document.createElement('div'); d.className = 'flash';
+    if (color) d.style.setProperty('--fc', color);
+    d.innerHTML = `<b>${esc(big)}</b><span>${esc(small || '')}</span>`;
+    s.appendChild(d); setTimeout(() => d.remove(), 1600);
+  }
+  const rno = () => (st().tb ? 'TIE-BREAK' : `ROUND ${st().round || 1} / ${st().total || 3}`);
+
+  // ══ the round ════════════════════════════════════════════════
+  function drawRound() {
+    const s = st(), t = myTeam() || 'A', o = other(t), T = (s.teams || {})[t] || {}, O = (s.teams || {})[o] || {}, c = card(), watching = !myTeam();
+    document.querySelectorAll('#game .rno').forEach(e => { e.textContent = rno(); });
+    $('vsTag').textContent = watching ? 'WATCHING' : `VS ${whoT(o).toUpperCase()}`;
+    const side = (cls, who, n) => `<div class="p ${cls}"><span><em>${esc(who)}</em><b>${n}</b></span><div class="tk"><i style="width:${Math.max(0, n) / TOKENS * 100}%"></i></div></div>`;
+    setHTML($('score'), side('me', watching ? whoT(t) : 'You', T.tokens ?? TOKENS) + '<span class="vs">VS</span>' + side('r', whoT(o), O.tokens ?? TOKENS));
+    // clues: the hero, then the hints you opened, then the locked ones
+    const hints = (c && c.hints) || [];
+    const fresh = s.deal === lastDeal && hints.length > lastHints ? hints.length : -1;
+    const rows = [{ k: 'Starring', v: c ? c.actor : '…' }].concat(hints.map(h => ({ k: KIND[h.k] || 'Clue', v: h.v })));
+    setHTML($('list'), watching ? '' : [0, 1, 2, 3].map(i => rows[i]
+      ? `<div class="it on${i === fresh ? ' new' : ''}"><i>${i + 1}</i><small>${esc(rows[i].k)}</small><span>${esc(rows[i].v)}</span></div>`
+      : `<div class="it off"><i>${i + 1}</i><small>Clue</small><span>· · ·</span></div>`).join(''));
+    // the hint button
+    const canHint = T.status === 'playing' && (T.hs || 0) < 3 && (T.tokens || 0) >= 2;
+    const hb = $('hintBtn'); hb.hidden = watching; hb.disabled = !canHint || busy.has('hint');
+    hb.innerHTML = canHint ? 'HINT <small>−1 token</small>' : (T.tokens || 0) <= 0 ? 'NO TOKENS LEFT' : (T.hs || 0) >= 3 ? 'NO MORE HINTS' : T.status === 'playing' ? 'KEEP 1 TOKEN TO GUESS' : 'HINTS CLOSED';
+    // wrong guesses so far
+    const log = (c && c.log) || [], wrong = log.filter(l => !l.ok);
+    setHTML($('tried'), wrong.length ? 'Tried' + wrong.map(l => `<s>${esc(l.m)}</s>`).join('') : '');
+    if (s.deal === lastDeal && log.length > lastLog) { const l = log[log.length - 1]; if (!l.ok) flash('WRONG', `Not ${l.m} · ${T.status === 'done' ? "you're out" : '−1 token'}`, 'var(--muted)'); }
+    lastDeal = s.deal; lastLog = log.length; lastHints = hints.length;
+    // the bottom: your guess box, or a short note
+    const live = T.status === 'playing' || T.status === 'final', pr = c && c.prop;
+    $('finalTag').hidden = watching || T.status !== 'final';
+    const showGuess = !watching && live && !pr;
+    if ($('guessBox').hidden === showGuess) { $('guessBox').hidden = !showGuess; if (!showGuess) $('q').blur(); }
+    let html = '';
+    if (watching) html = `<p class="note">You're watching this game.</p>`;
+    else if (T.status === 'done') html = `<p class="note">You're out of guesses.<br>Waiting for the round to end.</p>`;
+    else if (T.status === 'correct') html = `<p class="note"><b>You got it!</b></p>`;
+    else if (pr) html = `<p class="note">Checking…</p>`;
+    setHTML($('act'), html);
+  }
+  function suggest() {
+    const q = $('q').value.trim().toLowerCase(), tried = new Set((((card() || {}).log) || []).map(l => l.m));
+    const at = m => Math.min(...m.s.map(x => { const i = x.indexOf(q); return i < 0 ? 999 : i; }));
+    const hit = q ? MOV.filter(m => !tried.has(m.n) && at(m) < 999).sort((a, b) => at(a) - at(b) || a.n.length - b.n.length).slice(0, innerHeight < 700 ? 2 : 3).map(m => m.n) : [];
+    if (pick && !hit.includes(pick)) pick = null;
+    if (hit.length === 1) pick = hit[0];
+    $('sugg').innerHTML = hit.map(n => {
+      const i = n.toLowerCase().indexOf(q), cls = n === pick ? 'sel' : '';
+      return i < 0 ? `<button type="button" class="${cls}" data-name="${esc(n)}">${esc(n)}</button>`
+        : `<button type="button" class="${cls}" data-name="${esc(n)}">${esc(n.slice(0, i))}<b>${esc(n.slice(i, i + q.length))}</b>${esc(n.slice(i + q.length))}</button>`;
+    }).join('');
+    const b = $('guessBtn'); b.disabled = !pick; b.textContent = pick ? 'GUESS ' + pick.toUpperCase() : 'GUESS';
+  }
+  $('q').addEventListener('input', () => { pick = null; suggest(); });
+  $('q').addEventListener('keydown', e => { if (e.key === 'Enter' && pick) $('guessBtn').click(); });
+  // keyboard open: hide the clues so the guess box stays in view
+  let fullH = window.visualViewport ? visualViewport.height : innerHeight;
+  function kbCheck() {
+    const h = window.visualViewport ? visualViewport.height : innerHeight;
+    if (document.activeElement !== $('q')) fullH = Math.max(fullH, h);
+    $('g-round').classList.toggle('kb', document.activeElement === $('q') && h < fullH * 0.82);
+  }
+  if (window.visualViewport) visualViewport.addEventListener('resize', kbCheck);
+  addEventListener('resize', kbCheck);
+  $('q').addEventListener('focus', () => { kbCheck(); setTimeout(kbCheck, 350); });
+  $('q').addEventListener('blur', () => setTimeout(kbCheck, 50));
+  ['guessBtn', 'sugg'].forEach(id => $(id).addEventListener('pointerdown', e => { if (document.activeElement === $('q')) e.preventDefault(); }));
+
+  // ── timer: the server decides; phones say "time's up" ──
+  function tickTimers() {
+    if (!V || ph() !== 'round' || !st().deadline) return;
+    const s = st(), left = Math.max(0, Math.min(s.deadline - now(), ROUND_MS)), secs = Math.ceil(left / 1000);
+    const r = $('ring');
+    r.querySelector('.fg').style.strokeDashoffset = 113 * (1 - left / ROUND_MS);
+    r.querySelector('b').textContent = Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0');
+    r.classList.toggle('low', secs <= 10);
+    const late = now() - s.deadline, once = (k, fn) => { const tag = s.deal + k; if (!asked.has(tag)) { asked.add(tag); fn(); } };
+    if (late >= 0) once('t1', () => ask('tick'));
+    if (late > 1500) once('t2', () => ask('tick'));
+    if (late > 4000) once('t3', () => ask('tick'));
+  }
+  setInterval(tickTimers, 250);
+
+  // ══ end of a round + game over ═══════════════════════════════
+  const pts = n => (n > 0 ? '+' + n : n < 0 ? '−' + Math.abs(n) : '0');
+  const logLine = l => (l || []).map(x => (x.ok ? '✓ ' : '<s>✗ ') + esc(x.m) + (x.ok ? '' : '</s>')).join('<br>');
+  function drawReveal() {
+    const s = st(), r = s.result || {}, tot = s.totals || { A: 0, B: 0 }, left = r.left || 0;
+    document.querySelectorAll('#game .rno').forEach(e => { e.textContent = rno(); });
+    $('revSub').textContent = r.winner ? `${whoT(r.winner).toUpperCase()} GOT IT WITH ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} LEFT` : 'NOBODY GOT IT';
+    $('revMovie').textContent = (r.movie || '').toUpperCase();
+    $('revInfo').textContent = [r.actor, r.year].filter(Boolean).join(' · ');
+    const t = myTeam() || 'A', box = k => `<div class="${r.winner === k ? 'w' : ''}"><small>${esc(whoT(k).toUpperCase())}</small><b>${pts(r[k] || 0)}</b><span>Total ${tot[k] || 0}</span><span>${logLine(r['log' + k]) || 'No guesses'}</span></div>`;
+    setHTML($('revRes'), box(t) + box(other(t)));
+    const L = P(V.room.leader), last = (s.round || 0) >= (s.total || 0), tied = (tot.A || 0) === (tot.B || 0);
+    const label = !last ? 'NEXT ROUND' : tied && !s.tb ? 'TIE-BREAK ROUND' : 'FINAL RESULTS';
+    setHTML($('revBottom'), V.isLeader ? `<button class="btn go" type="button" data-act="next">${label}</button>` : `<p class="gwait">Waiting for ${esc(L ? L.name : 'the leader')}</p>`);
+    // a quick message when the round ends in front of you
+    if (lastPhase === 'round' && !flashed.has(s.deal)) {
+      flashed.add(s.deal);
+      setTimeout(() => {
+        const mine = myTeam();
+        if (r.winner && r.winner === mine) flash('GOT IT!', `${r.movie} · +${r[mine]} points`);
+        else if (r.winner) flash(`${whoT(r.winner).toUpperCase()} GOT IT`, r.movie, 'var(--muted)');
+        else flash("TIME'S UP", r.movie, 'var(--muted)');
+      }, 60);
+    }
+  }
+  function drawEnd() {
+    const s = st(), tot = s.totals || { A: 0, B: 0 }, A = tot.A || 0, B = tot.B || 0, w = A === B ? null : A > B ? 'A' : 'B', t = myTeam() || 'A';
+    $('endSub').textContent = s.short === 'few' ? 'YOUR OPPONENT LEFT' : s.short === 'ended' ? 'THE LEADER ENDED IT' : `${(s.history || []).length} ROUNDS`;
+    const title = !w ? "IT'S A DRAW" : w === myTeam() ? 'YOU WIN' : `${whoT(w).toUpperCase()} WINS`;
+    setHTML($('champ'), `<small>${w ? 'WINNER' : 'ALL SQUARE'}</small><h1>${esc(title)}</h1>`);
+    const box = k => `<div class="${w === k ? 'w' : ''}"><small>${esc(whoT(k).toUpperCase())}</small><b>${tot[k] || 0}</b><span>points</span></div>`;
+    setHTML($('endRes'), box(t) + box(other(t)));
+    const cell = (n, me) => `<b class="${me && n ? 'me' : ''}">${n > 0 ? '+' + n : n < 0 ? '−' + Math.abs(n) : '–'}</b>`;
+    setHTML($('hist'), (s.history || []).slice(-6).map((h, i, a) => `<div class="hr"><i>R${(s.history.length - a.length) + i + 1}</i><span>${esc(h.m)}</span>${cell(h[t], true)}${cell(h[other(t)], false)}</div>`).join(''));
+    const L = P(V.room.leader);
+    setHTML($('endBottom'), V.isLeader ? '<button class="btn go" type="button" data-act="again">REMATCH</button><button class="btn outline" type="button" data-act="lobby">WAITING ROOM</button>'
+      : `<p class="gwait">Waiting for ${esc(L ? L.name : 'the leader')} to choose</p>`);
+  }
+
+  function render() {
+    if (!V || !V.room.state) return;
+    const p = ph();
+    if (p === 'round') {
+      if (st().deal !== lastDeal) { pick = null; $('q').value = ''; $('sugg').innerHTML = ''; $('guessBtn').disabled = true; $('guessBtn').textContent = 'GUESS'; lastLog = 0; lastHints = 0; }
+      drawRound(); show('g-round');
+      // the other player went offline or came back
+      const sig = Object.keys(st().team || {}).map(u => (P(u) && P(u).online !== false ? 1 : 0)).join('');
+      if (sig !== onlineSig) { if (onlineSig) ask('tick'); onlineSig = sig; }
+    } else if (p === 'reveal') { drawReveal(); show('g-rev'); onlineSig = ''; }
+    else if (p === 'final') { drawEnd(); show('g-end'); onlineSig = ''; }
+    lastPhase = p;
+    tickTimers();
+  }
+
+  // ══ touches ══════════════════════════════════════════════════
+  const closeLeave = () => { $('leaveSheet').classList.remove('open'); $('gScrim').classList.remove('open'); };
+  document.addEventListener('click', e => {
+    const t = e.target;
+    if (t.closest('#gScrim') || t.closest('[data-stay]')) return closeLeave();
+    if (t.closest('#leaveYes')) { closeLeave(); return void UI.leaveGame(); }
+    if (!t.closest('#game') || !V) return;
+    if (t.closest('[data-leave]')) { $('leaveSheet').classList.add('open'); $('gScrim').classList.add('open'); return; }
+    if (t.closest('#hintBtn') && ph() === 'round') { const r = ask('hint'); drawRound(); return void r.then(() => { if (V && ph() === 'round') drawRound(); }); }
+    const n = t.closest('[data-name]'); if (n) { pick = n.dataset.name; return suggest(); }
+    if (t.closest('#guessBtn') && pick && ph() === 'round') { const movie = pick; return void ask('propose', { movie }).then(r => { if (r.ok) { pick = null; $('q').value = ''; $('q').blur(); suggest(); } }); }
+    const a = t.closest('[data-act]'); if (a) return void ask(a.dataset.act);
+  });
+
+  // ══ how to play: the animated steps (drawn by core/howto.js) ══
+  const HOWTO = {
+    steps: [
+      { d: 3600, t: 'You and your opponent get the same hidden movie and 7 tokens each. The hero clue is free.' },
+      { d: 3200, t: 'Need more? A hint costs 1 token, and each one is sharper than the last.' },
+      { d: 4600, t: 'Type your guess any time. A wrong guess costs 1 token.' },
+      { d: 3600, t: 'First to get it scores their leftover tokens. At 0 tokens you get one final guess: +1 if right, −1 if wrong.' }
+    ],
+    build(svg, K) {
+      const { el, op, pr, back, Player, Chip, Label, Ripple, COLORS } = K;
+      const COL = [70, 250], TC = ['var(--accent)', 'var(--muted)'], BW = 70;
+      const card = el('g', {}, svg);
+      el('rect', { x: 104, y: 20, width: 112, height: 50, rx: 12, fill: 'var(--surface)', stroke: 'var(--border)', 'stroke-width': 1.5 }, card);
+      const q = Label(svg), ans = Label(svg), clue = Chip(svg);
+      const pl = el('g', {}, svg);
+      const PL = [Player(pl, COL[0], 142, 'R', COLORS[0]), Player(pl, COL[1], 142, 'S', COLORS[1])];
+      // tokens: a thin bar under each player
+      const track = COL.map(x => el('rect', { x: x - BW / 2, y: 175, width: BW, height: 2.5, rx: 1.2, fill: 'var(--border)', opacity: 0 }, svg));
+      const fill = COL.map((x, t) => el('rect', { x: x - BW / 2, y: 175, width: BW, height: 2.5, rx: 1.2, fill: TC[t], opacity: 0 }, svg));
+      const slot = [Chip(svg), Chip(svg)], big = Label(svg), tap = Ripple(svg);
+      const pop = (u, a) => back(pr(u, a, 260));
+      const toks = (t, n) => { op(track[t], 1); op(fill[t], 1); fill[t].setAttribute('width', (BW * Math.max(0, n) / 7).toFixed(1)); };
+      return (s, u) => {
+        [clue, ...slot].forEach(c => c.hide()); [q, ans, big].forEach(l => l.hide()); tap.set(0, 0, 0);
+        PL.forEach(p => p.set()); op(card, 1);
+        q.set('? ? ?', 160, 45, 22, 'var(--muted)');
+        if (s > 0) clue.set('Hero: Mahesh Babu', 160, 86, 1);
+        if (s === 0) {
+          const k = pr(u, 0, 400); op(card, k); q.set('? ? ?', 160, 45, 22, 'var(--muted)', { o: k });
+          PL.forEach((p, i) => p.set({ o: pr(u, 300 + i * 150, 300) }));
+          const g = pr(u, 900, 700); [0, 1].forEach(t => { op(track[t], g); op(fill[t], g); fill[t].setAttribute('width', (BW * g).toFixed(1)); });
+          if (u > 1900) clue.set('Hero: Mahesh Babu', 160, 86, pop(u, 1900));
+        } else if (s === 1) {
+          toks(0, 7 - pr(u, 900, 400)); toks(1, 7);
+          tap.set(PL[0].x, 142, pr(u, 400, 500), 22); if (u > 400) PL[0].set({ ring: 1, ringC: 'var(--accent)' });
+          if (u > 1100) slot[0].set('Genre: Action', COL[0], 204, pop(u, 1100));
+        } else if (s === 2) {
+          toks(0, 6 - pr(u, 1400, 400)); toks(1, 7);
+          if (u < 1400) { slot[0].set('Athadu?', COL[0], 204, pop(u, 300)); PL[0].set({ ring: 1 }); }
+          else slot[0].set('Wrong', COL[0], 204, pop(u, 1400), 'acc');
+          if (u > 2600) {
+            const right = u > 3400;
+            slot[1].set('Pokiri?', COL[1], 204, pop(u, 2600), right ? 'ok' : undefined);
+            PL[1].set({ ring: 1, ringC: 'var(--text)' });
+            if (right) { q.hide(); ans.set('POKIRI', 160, 45, 22, 'var(--text)', { s: pop(u, 3400) }); }
+          }
+        } else {
+          toks(0, 5); toks(1, 7); q.hide(); ans.set('POKIRI', 160, 45, 22, 'var(--text)');
+          if (u > 900) big.set('+7', COL[1], 210, 28, 'var(--text)', { s: pop(u, 900) });
+        }
+      };
+    }
+  };
+
+  UI.mount({
+    game: {
+      howto: HOWTO,
+      id: 'clueclash', name: 'Clue Clash', shelf: 'Play together', color: 'var(--accent)', glyph: 'C', referee: true,
+      pitch: 'Guess it first. One hidden movie, two players, a few tokens for hints.',
+      facts: ['2 players', 'Each on own phone', '~10 min'],
+      rules: ['You and your opponent get the same hidden movie and 7 tokens each. The hero clue is free.',
+              'Three more hints cost 1 token each, and each is sharper than the last: genre, place, job or the characters, then the music director or director, then a famous scene, a song or the characters.',
+              'Type your guess any time. A wrong guess costs 1 token.',
+              'First to get it scores their leftover tokens. At 0 tokens you get one final guess: +1 if right, −1 if wrong.'],
+      min: 2, max: 2,
+      settings: [{ key: 'rounds', label: 'Rounds', options: [3, 5, 7], default: 3, summary: v => `${v} rounds · 2 min each` }],
+    },
+    gameNames: { pictionary: 'Pictionary', imposter: 'Imposter', tictactoe: 'Tic Tac Toe', tierd: "Tier'd", likely: "Who's More Likely", wavelength: 'Wavelength', blindspot: 'Blindspot', clueclash: 'Clue Clash', lines: 'Lines' },
+    onStart: v => { V = v; shown = null; lastPhase = null; onlineSig = ''; game.classList.add('on'); fitViewport(); render(); },
+    onUpdate: v => { V = v; render(); },
+    onLobby: () => { V = null; shown = null; closeLeave(); game.classList.remove('on'); },
+  });
+  firebase.database().ref('.info/serverTimeOffset').on('value', s => { skew = Number(s.val()) || 0; });
+})();
+</script>
+</body>
+</html>
