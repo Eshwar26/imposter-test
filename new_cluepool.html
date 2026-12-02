@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0f">
+<title>Clue Pool · Cinefied</title>
+<script src="core/analytics.js?v=1.0.0"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="core/core.css?v=0.2.3">
+<script src="core/stats.js"></script>
+<style>
+  /* Clue Pool: one phone. The hero shows first, then one clue at a time, sharper each time. Then the answer. */
+  :root{--c:var(--blue)}
+  [hidden]{display:none!important}
+  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+  body{touch-action:manipulation}
+  .gs{display:none;position:fixed;inset:0;flex-direction:column;
+      padding:calc(10px + env(safe-area-inset-top,0px)) calc(18px + env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) calc(18px + env(safe-area-inset-left,0px))}
+  .gs.on{display:flex;animation:fwd .42s cubic-bezier(.2,.7,.2,1) both}
+  .wrap{flex:1;min-height:0;display:flex;flex-direction:column;max-width:460px;width:100%;margin:0 auto}
+  .go{background:var(--c);color:#fff;box-shadow:none}
+  .aka{font-family:var(--display);font-size:clamp(20px,3.4dvh,26px);letter-spacing:3px;color:var(--c);line-height:1;margin:2px 0 10px;position:relative}
+
+  /* playing */
+  .top{display:flex;justify-content:space-between;align-items:center;min-height:42px;max-width:460px;width:100%;margin:0 auto}
+  .top small{font-size:11px;letter-spacing:2.5px;color:var(--muted)}
+  .stage{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:clamp(12px,2.4dvh,20px);max-width:460px;width:100%;margin:0 auto;padding-bottom:8px;overflow:hidden}
+  .lbl{font-size:11px;letter-spacing:4px;color:var(--muted);text-align:center}
+
+  /* the clues: a numbered list with thin lines, no boxes */
+  .list{display:flex;flex-direction:column}
+  .it{display:flex;align-items:baseline;gap:12px;padding:clamp(9px,1.7dvh,14px) 2px;border-top:1px solid var(--border)}
+  .it:last-child{border-bottom:1px solid var(--border)}
+  .it i{font-style:normal;font-family:var(--display);font-size:17px;color:var(--muted);width:14px;flex:none}
+  .it small{font-size:9.5px;letter-spacing:1.8px;color:var(--muted);text-transform:uppercase;width:72px;flex:none}
+  .it span{font-size:var(--cf,14.5px);line-height:1.4;flex:1;min-width:0}
+  .it.on i{color:var(--c)}
+  .it.off span{color:color-mix(in srgb,var(--muted) 45%,transparent);letter-spacing:3px}
+  .it.new{animation:in .5s cubic-bezier(.2,.8,.2,1)}
+  @keyframes in{from{opacity:0;transform:translateY(6px)}}
+
+  .pill{align-self:center;border:1px solid var(--border);background:none;color:var(--text);font-family:var(--mono);font-size:12px;letter-spacing:2.5px;
+        padding:12px 22px;border-radius:999px;cursor:pointer;display:flex;gap:10px;align-items:center}
+  .pill small{font-size:10.5px;letter-spacing:1px;color:var(--muted)}
+  .pill:active{transform:scale(.97)}
+  .pill[disabled]{color:var(--muted);cursor:default;border-style:dashed;transform:none}
+
+  /* the answer slot: SHOW ANSWER turns into the answer, softly */
+  .slot{display:grid;place-items:center;min-height:clamp(70px,12dvh,96px)}
+  .slot > *{grid-area:1/1;transition:opacity .5s ease,transform .5s cubic-bezier(.2,.8,.2,1),filter .5s ease}
+  .ans{text-align:center;opacity:0;transform:translateY(10px);filter:blur(6px);pointer-events:none;max-width:100%}
+  .ans b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(34px,min(10vw,7.5dvh),56px);letter-spacing:2px;line-height:1;text-wrap:balance}
+  .ans b::after{content:"";display:block;width:34px;height:2px;background:var(--c);margin:7px auto 5px}
+  .ans small{font-size:10.5px;letter-spacing:2px;color:var(--muted)}
+  .slot.open .pill{opacity:0;transform:translateY(-8px);pointer-events:none}
+  .slot.open .ans{opacity:1;transform:none;filter:none}
+  .next{width:min(320px,100%);margin:0 auto;flex:none}
+  @media (prefers-reduced-motion:reduce){.gs.on,.it.new{animation:none}}
+</style>
+</head>
+<body>
+<div id="game">
+  <!-- 1. ENTRY -->
+  <section class="gs on" id="s-home">
+    <div class="bar">
+      <button class="icon-btn" type="button" id="homeBtn" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button class="chipbtn" type="button" data-rules>How to play</button>
+    </div>
+    <div class="wrap">
+      <div class="hero">
+        <div class="glyph" aria-hidden="true">C</div>
+        <div class="kind"><i></i>Pass one phone</div>
+        <h1>CLUE POOL</h1>
+        <div class="aka">GUESS BY CLUES</div>
+        <p>The hero first. Then one clue at a time, each sharper than the last. Guess the movie before the clues run out.</p>
+        <div class="facts"><span class="fact">1 phone</span><span class="fact">Any number</span><span class="fact">No timer</span></div>
+      </div>
+      <button class="btn go" type="button" id="startBtn">START</button>
+    </div>
+  </section>
+
+  <!-- 2. A MOVIE -->
+  <section class="gs" id="s-play">
+    <div class="top">
+      <small id="count"></small>
+      <button class="icon-btn" type="button" id="stopBtn" aria-label="Stop"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="stage" id="stage">
+      <div class="lbl">GUESS THE MOVIE</div>
+      <div class="list" id="list"></div>
+      <button class="pill" type="button" id="moreBtn"></button>
+      <div class="slot" id="slot">
+        <button class="pill" type="button" id="showBtn">SHOW ANSWER</button>
+        <div class="ans"><b id="ans"></b><small id="year"></small></div>
+      </div>
+    </div>
+    <button class="btn go next" type="button" id="nextBtn">NEXT MOVIE</button>
+  </section>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<section class="sheet ht-sheet" id="rulesSheet" aria-label="How to play"><div class="grab"></div><div id="howto"></div></section>
+
+<script src="data/movies.js?v=1.0.0"></script>
+<script src="core/pick.js?v=1.0.0"></script>
+<script src="core/howto.js?v=0.2.0"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const P = CinefiedPick;
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // ═════════════ CLUES come from data/movies.js ═════════════
+  // The hero clue is free; then three more, one from each tier (vague → sharp), picked at random each time:
+  //   tier 1: genre, place (not plain Hyderabad), hero's job, character names
+  //   tier 2: music director, director
+  //   tier 3: famous scene, a song, character names (never the same kind as tier 1)
+  // Same rules as Clue Clash (functions/cluepool-movies.js). A movie missing a tier is left out.
+  const KIND = { genre: 'Genre', place: 'Set in', job: "Hero's job", roles: 'Characters', music: 'Music', director: 'Director', scene: 'Scene', song: 'Song' };
+  const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const WEAK_PLACES = ['hyderabad'];
+  const andJoin = a => (a.length <= 2 ? a.join(' and ') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
+  function build(m) {
+    const t = norm(m.title), c = m.clues && typeof m.clues === 'object' ? m.clues : {};
+    const hero = P.list(m.hero);
+    if (!hero.length || !P.filled(m.id)) return null;
+    const roles = P.list(m.roles || []).slice(0, 3);
+    const giveaway = roles.some(r => { const n = norm(r); return n.length > 3 && t.length > 3 && (n.includes(t) || t.includes(n)); });
+    const R = roles.length >= 2 && !giveaway ? [{ k: 'roles', v: roles.join(', ') }] : [];
+    const opt = (k, v) => (P.filled(v) ? [{ k, v: v.trim() }] : []);
+    const place = P.filled(c.location) && !WEAK_PLACES.includes(norm(c.location)) ? c.location : '';
+    const h = [
+      [...opt('genre', m.genre), ...opt('place', place), ...opt('job', c.job), ...R],
+      [...opt('music', m.music), ...opt('director', m.director)],
+      [...opt('scene', c.scene), ...opt('song', c.song), ...R],
+    ];
+    if (h.some(x => !x.length)) return null;
+    if (!h[0].some(a => h[2].some(b => b.k !== a.k))) return null;
+    return { id: m.id, n: m.title.trim(), y: m.year, a: andJoin(hero), h };
+  }
+  function pickHints(mv) {
+    for (let i = 0; i < 20; i++) {
+      const h1 = P.rnd(mv.h[0]), h2 = P.rnd(mv.h[1]), t3 = mv.h[2].filter(o => o.k !== h1.k);
+      if (t3.length) return [h1, h2, P.rnd(t3)];
+    }
+    return [mv.h[0][0], mv.h[1][0], mv.h[2][0]];
+  }
+  const CARDS = P.movies().map(build).filter(Boolean);
+  const DECK = P.deck('cf_cluepool_seen', CARDS);
+
+  // ── theme: follows the phone unless the player chose one in Profile ──
+  const sysDark = matchMedia('(prefers-color-scheme: dark)');
+  function theme() {
+    let pref = 'system'; try { pref = localStorage.getItem('cf_theme') || 'system'; } catch (e) {}
+    const t = pref === 'system' ? (sysDark.matches ? 'dark' : 'light') : pref;
+    document.documentElement.dataset.theme = t;
+    document.querySelector('meta[name=theme-color]').content = t === 'light' ? '#f4f4f8' : '#0a0a0f';
+  }
+  theme(); sysDark.addEventListener('change', theme);
+
+  let cur = null, played = 0, busy = false;
+  function draw(fresh) {
+    const clues = [{ k: 'Starring', v: cur.mv.a }].concat(cur.h.map(h => ({ k: KIND[h.k] || 'Clue', v: h.v })));
+    $('list').innerHTML = clues.map((c, i) => i <= cur.open
+      ? `<div class="it on${fresh && i === cur.open ? ' new' : ''}"><i>${i + 1}</i><small>${esc(c.k)}</small><span>${esc(c.v)}</span></div>`
+      : `<div class="it off"><i>${i + 1}</i><small>Clue</small><span>· · ·</span></div>`).join('');
+    const left = 3 - cur.open, b = $('moreBtn');
+    b.disabled = left <= 0;
+    b.innerHTML = left > 0 ? `NEXT CLUE <small>${left} left</small>` : 'NO MORE CLUES';
+    fit();
+  }
+  function nextMovie() {
+    const mv = DECK.next(); if (!mv) return;
+    played++;
+    cur = { mv, h: pickHints(mv), open: 0 };
+    $('slot').classList.remove('open');
+    $('ans').textContent = mv.n.toUpperCase(); $('year').textContent = mv.y || '';
+    $('count').textContent = 'MOVIE ' + played;
+    draw(true);
+  }
+  function more() { if (!cur || cur.open >= 3) return; cur.open++; draw(true); }
+  function showAns() { if (cur) $('slot').classList.add('open'); }
+  function onNext() {
+    if (busy || !cur) return;
+    if (!$('slot').classList.contains('open')) { busy = true; showAns(); setTimeout(() => { busy = false; nextMovie(); }, 1500); }
+    else nextMovie();
+  }
+  // the clues as big as fits, so nothing ever scrolls
+  function fit() {
+    const st = $('stage'); let f = Math.min(16, Math.max(13, innerWidth * .04));
+    st.style.setProperty('--cf', f + 'px');
+    while (st.scrollHeight > st.clientHeight + 1 && f > 11) { f -= .5; st.style.setProperty('--cf', f + 'px'); }
+  }
+  addEventListener('resize', () => { if ($('s-play').classList.contains('on')) fit(); });
+
+  function show(id) { document.querySelectorAll('#game .gs').forEach(s => s.classList.toggle('on', s.id === id)); }
+
+  // ── how to play: the animated steps (drawn by core/howto.js) ──
+  const HOWTO = CinefiedHowTo.templates.readGuess({
+    c: 'var(--blue)', t1: 'Press START. The hero clue shows first.', t2: 'Tap NEXT CLUE for a sharper one. Guess the movie before the clues run out.',
+    head: 'GUESS THE MOVIE', gap: 10,
+    lines: [['STARRING', 'm', 4.6, '#9a9ab8'], ['MAHESH BABU', 'd', 9, '#fff']],
+    lines2: [['STARRING', 'm', 4.6, '#9a9ab8'], ['MAHESH BABU', 'd', 9, '#fff'], ['MUSIC', 'm', 4.6, '#9a9ab8'], ['MANI SHARMA', 'd', 9, '#fff']],
+    guesses: ['Athadu?', 'Pokiri!', 'Okkadu?'], mine: 'Dookudu?', right: 1, answer: 'POKIRI'
+  });
+
+  const HT = CinefiedHowTo.create($('howto'), HOWTO);
+  const openSheet = () => { $('rulesSheet').classList.add('open'); $('scrim').classList.add('open'); HT.play(); };
+  const closeSheet = () => { HT.stop(); $('rulesSheet').classList.remove('open'); $('scrim').classList.remove('open'); };
+  // every time the game is opened, the how-to-play plays first
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(() => { if ($('s-home').classList.contains('on')) openSheet(); }, 450));
+  document.addEventListener('click', e => {
+    const t = e.target;
+    if (t.closest('#startBtn')) { if (!CARDS.length) return; played = 0; show('s-play'); return nextMovie(); }
+    if (t.closest('#moreBtn')) return more();
+    if (t.closest('#showBtn')) return showAns();
+    if (t.closest('#nextBtn')) return onNext();
+    if (t.closest('#stopBtn')) return show('s-home');
+    if (t.closest('#homeBtn')) return void history.back();
+    if (t.closest('[data-rules]')) return openSheet();
+    if (t.closest('#scrim') || t.closest('[data-close]')) return closeSheet();
+  });
+})();
+</script>
+</body>
+</html>
