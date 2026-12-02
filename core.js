@@ -462,7 +462,7 @@
   // ── alerts: invites, join requests and friend requests, shown at the top while the app is open ──
   const PAGE_OF = g => String(g || '').replace(/[^a-z]/g, '') + '.html';
   const GAME_NAMES = { imposter: 'Imposter', tierd: "Tier'd", pictionary: 'Pictionary', likely: "Who's More Likely", wavelength: 'Wavelength',
-    cluepool: 'Clue Pool', blindspot: 'Blindspot', tictactoe: 'Tic Tac Toe', lines: 'Lines' };
+    cluepool: 'Clue Pool', clueclash: 'Clue Clash', blindspot: 'Blindspot', tictactoe: 'Tic Tac Toe', lines: 'Lines' };
   const gameName = g => GAME_NAMES[g] || g;
   let alertsOn = false;
   function alerts(opts) {
