@@ -1,5 +1,5 @@
 /* ════════════════════════════════════════════════════════════════
-   Cinefied stats line · v0.4.0
+   Cinefied stats line · v0.6.0
    One line on each one-phone game, solo game and the Daily page:
 
      <script src="core/stats.js"></script>
@@ -8,12 +8,14 @@
      for this game, saved on the phone first and sent when online
    • the Daily page: today's results go to your account, and on a
      new phone your Daily history comes back from your account
+   • a new streak title (from the best-ever streak the server works out)
+     fires a "cinefied:title" event that the Daily page shows
    The game's own code isn't touched. Room games count through the
    core instead, so they don't need this line.
    ════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  const V = '0.4.0';
+  const V = '0.6.0';
   const GAME = (location.pathname.split('/').pop() || '').replace(/\.html?$/i, '').toLowerCase().replace(/[^a-z]/g, '');
   const DAILY = GAME === 'daily';
   const STARTS = '#startBtn, #againBtn, [data-solo]';
@@ -52,7 +54,17 @@
   // ── Daily ──
   if (DAILY) {
     let t = null;
-    const send = () => core().then(C => C.syncDaily()).catch(() => {});
+    // a title is shown once: the first time this phone sees it (a phone seeing titles for the first time
+    // only celebrates one that today's streak has just reached)
+    const checkTitle = (C, r) => {
+      if (!r || !r.streak || !C.titleOf || !C.me.uid) return;
+      const t2 = C.titleOf(r.streak.best), key = 'cf_title_' + C.me.uid, got = t2 ? t2.d : 0;
+      let seen = null; try { seen = localStorage.getItem(key); } catch (e) {}
+      try { localStorage.setItem(key, String(Math.max(got, Number(seen) || 0))); } catch (e) {}
+      const fresh = seen === null ? (t2 && r.streak.cur === t2.d) : (t2 && got > Number(seen));
+      if (fresh) window.dispatchEvent(new CustomEvent('cinefied:title', { detail: { n: t2.n, d: t2.d, c: t2.c } }));
+    };
+    const send = () => core().then(async C => checkTitle(C, await C.syncDaily())).catch(() => {});
     // after any tap, send what changed (a finished puzzle); also when the page is left
     document.addEventListener('click', () => { clearTimeout(t); t = setTimeout(send, 1500); }, true);
     document.addEventListener('visibilitychange', () => { if (document.hidden) send(); });
@@ -61,7 +73,7 @@
       const added = await C.pullDaily();
       let again = false; try { again = sessionStorage.getItem('cf_dpull') === '1'; } catch (e) {}
       if (added && !again) { try { sessionStorage.setItem('cf_dpull', '1'); } catch (e) {} location.reload(); return; }
-      C.syncDaily();
+      checkTitle(C, await C.syncDaily());
     }).catch(() => {}));
   }
 })();
