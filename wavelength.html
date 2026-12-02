@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0f">
 <title>Wavelength · Cinefied</title>
+<script src="core/analytics.js?v=1.0.0"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -260,7 +261,8 @@
   const iPsychic = () => V && st().psychic === V.me;
   const colorOf = u => (isMe(u) ? 'linear-gradient(135deg,var(--accent),var(--accent2))' : UI.avColor(u));
   const pinColor = u => (isMe(u) ? 'var(--accent2)' : UI.avColor(u));   // your own needle: the orange of your avatar
-  const av = (u, cls) => `<span class="pfp${cls ? ' ' + cls : ''}" style="--pc:${colorOf(u)}">${UI.initial(nameOf(u))}</span>`;
+  // a player's picture (their photo, colour and icon, or letter), from their seat in the room
+  const av = (u, cls) => { const a = C.avatar((P(u) || {}).av, nameOf(u)); return `<span class="pfp${cls ? ' ' + cls : ''}" style="--pc:${a.bg || colorOf(u)}">${a.html}</span>`; };
   const myTarget = () => { const p = V.private && V.private[st().deal]; return p && typeof p.target === 'number' ? p.target : null; };
   const guessers = () => V.players.filter(p => p.uid !== st().psychic && (p.online !== false || (st().locked || {})[p.uid])).map(p => p.uid);
   function setHTML(el, html) { if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; } }
