@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0f">
 <title>Blindspot · Cinefied</title>
+<script src="core/analytics.js?v=1.0.0"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -190,7 +191,9 @@
   function drawTop() {
     $('code').textContent = code || '';
     const ps = V.players.filter(p => p.online !== false);
-    $('who').innerHTML = ps.slice(0, 4).map(p => `<span class="pfp" style="--pc:${p.uid === V.me ? 'linear-gradient(135deg,var(--accent),var(--accent2))' : UI.avColor(p.uid)}">${UI.initial(p.name)}</span>`).join('');
+    // each player's picture (their photo, colour and icon, or letter)
+    const faces = ps.slice(0, 4).map(p => { const a = C.avatar(p.av, p.name); return `<span class="pfp" style="--pc:${a.bg || (p.uid === V.me ? 'linear-gradient(135deg,var(--accent),var(--accent2))' : UI.avColor(p.uid))}">${a.html}</span>`; }).join('');
+    if ($('who').dataset.h !== faces) { $('who').dataset.h = faces; $('who').innerHTML = faces; }
     $('catName').textContent = CATS[st().cat] || 'Actors';
     $('endBtn').hidden = !V.isLeader;
     const L = V.room.players[V.room.leader];
