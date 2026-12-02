@@ -10,6 +10,11 @@
     "usernames": {
       ".read": "auth != null"
     },
+    "photo": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('friends').child($uid).child(auth.uid).exists())"
+      }
+    },
     "stats": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid"
