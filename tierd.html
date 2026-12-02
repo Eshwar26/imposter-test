@@ -313,7 +313,11 @@
   const nameOf = u => (P(u) && P(u).name) || 'Player';
   const isMe = u => V && u === V.me;
   const online = () => V.players.filter(p => p.online !== false);
-  const av = (u, cls) => `<span class="pfp${cls ? ' ' + cls : ''}" style="--pc:${isMe(u) ? 'linear-gradient(135deg,var(--accent),var(--accent2))' : UI.avColor(u)}">${UI.initial(nameOf(u))}</span>`;
+  // a player's picture (their photo, colour and icon, or letter), from their seat in the room
+  const av = (u, cls) => {
+    const a = C.avatar((P(u) || {}).av, nameOf(u));
+    return `<span class="pfp${cls ? ' ' + cls : ''}" style="--pc:${a.bg || (isMe(u) ? 'linear-gradient(135deg,var(--accent),var(--accent2))' : UI.avColor(u))}">${a.html}</span>`;
+  };
   const items = () => Object.entries(st().items || {}).map(([id, it]) => Object.assign({ id }, it)).sort((a, b) => (a.n || 0) - (b.n || 0));
   // DONE means "I'm happy with the list exactly as it is now": any move changes the key, so everyone's DONE resets
   const doneKey = () => `${st().round || 1}:` + items().map(i => i.t || '-').join('');
