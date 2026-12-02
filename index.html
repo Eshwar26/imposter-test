@@ -6,6 +6,8 @@
 <meta name="theme-color" content="#0a0a0f">
 <title>Cinefied</title>
 <script src="core/analytics.js?v=1.0.0"></script>
+<!-- opened as index.html#friends / #profile / #titles (from the Daily page): don't draw Home first -->
+<script>if (/^#(friends|profile|titles)$/.test(location.hash)) document.documentElement.classList.add('to-tab');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
@@ -32,6 +34,7 @@
   }
   body{transition:background-color .35s,color .35s}
   [hidden]{display:none!important}
+  .to-tab #v-home{display:none}
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   html,body{height:100%}
   body{background:var(--bg);color:var(--text);font-family:var(--mono);overflow-x:hidden}
@@ -1193,8 +1196,6 @@
     if (ME.username && await C.pullDaily().catch(() => false)) drawDaily();   // a new phone: Daily history comes back
     friendsMode();
     C.alerts({ say, openFriends: () => showTab('friends') });
-    if (location.hash === '#friends' || location.hash === '#profile') { const t = location.hash.slice(1); history.replaceState(null, '', location.pathname); showTab(t); }
-    if (location.hash === '#titles') { history.replaceState(null, '', location.pathname); showTab('profile'); drawStats().then(openLadder); }
   }).catch(() => { if (!ME.username) showPick(); say("You seem to be offline"); });
 
   // ── Profile ──
@@ -1329,6 +1330,18 @@
     // 3. cut to the game (the phone keeps this frame on screen until the game page is drawn)
     setTimeout(() => { location.href = page; }, D + 300);
   }
+  // opened from the Daily page's tabs (index.html#friends, #profile, #titles): show that tab at once,
+  // without waiting for sign-in and without the slide, so Home never flashes first
+  (() => {
+    const h = location.hash.slice(1);
+    if (!['friends', 'profile', 'titles'].includes(h)) return;
+    history.replaceState(null, '', location.pathname);
+    const t = h === 'titles' ? 'profile' : h;
+    showTab(t); $('v-' + t).className = 'view on';
+    document.documentElement.classList.remove('to-tab');
+    if (h === 'titles') drawStats().then(openLadder);
+  })();
+
   // coming back from a game (the back button): clear the grown card and carry on
   window.addEventListener('pageshow', () => {
     document.querySelectorAll('.expander').forEach(e => e.remove()); opening = false;
