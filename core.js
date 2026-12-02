@@ -1,5 +1,5 @@
 /* ════════════════════════════════════════════════════════════════
-   Cinefied core · v0.6.0
+   Cinefied core · v0.7.0
    Everything every multiplayer game needs, written once:
    sign-in and your account (guest or Google, your username),
    rooms, joining, online/offline, rejoining after a refresh,
@@ -13,7 +13,7 @@
 (function (global) {
   'use strict';
 
-  const VERSION = '0.6.0';
+  const VERSION = '0.7.0';
   const REGION = 'asia-southeast1';   // where the cloud functions run
 
   const CONFIG = {
@@ -92,6 +92,7 @@
     popup_closed: 'Sign-in was closed before it finished.',
     signin_failed: 'Could not sign in with Google. Try again.',
     server_down: 'Could not reach the server. Try again.',
+    no_photo: 'Your Google account has no photo. Pick a colour and an icon instead.',
   };
   function message(err) { return (err && MESSAGES[err.code]) || 'Something went wrong. Try again.'; }
 
@@ -122,11 +123,28 @@
       me.username = p && p.username ? p.username : null;
       me.renamedAt = p && p.renamedAt ? p.renamedAt : 0;
       me.av = p && p.av ? p.av : '';
+      if (me.av === 'g') me.av = await photoAv(user.uid);
       me.createdAt = p && p.createdAt ? p.createdAt : 0;
       // the server keeps a note of who is signed in with Google (only they show up in friend search)
       if (p && p.username && !me.guest !== !!p.google) call('friends', { action: 'sync' }).catch(() => {});
     } else if (cached.uid !== user.uid) { me.username = null; me.renamedAt = 0; me.av = ''; me.createdAt = 0; }
     meChanged();
+    if (p) googlePhoto(p.av || '');
+  }
+  // Google players: the Google photo is the picture until they pick another one. While it is in use,
+  // the server takes a fresh copy once a day (in case they changed it on Google).
+  function googlePhoto(saved) {
+    if (me.guest || !me.username) return;
+    if (saved === 'g') {
+      let last = 0; try { last = Number(localStorage.getItem('cf_photo_at')) || 0; } catch (e) {}
+      if (Date.now() - last < 864e5) return;
+    } else if (saved) return;   // they picked a colour and an icon: leave it
+    try { localStorage.setItem('cf_photo_at', String(Date.now())); } catch (e) {}
+    setAvatar('g').catch(() => {});
+  }
+  // "g" (Google photo) → "g:<photo>" when the photo can be read: yours, or a friend's. Anyone else gets "g" (a clapperboard).
+  async function photoAv(uid) {
+    try { const ph = (await db.ref('photo/' + uid).get()).val(); return ph ? 'g:' + ph : 'g'; } catch (e) { return 'g'; }
   }
 
   function init() {
@@ -179,6 +197,7 @@
   async function claimUsername(raw) {
     const r = await account({ action: 'claim', name: cleanUser(raw) });
     me.username = r.username; me.renamedAt = 0; me.createdAt = me.createdAt || Date.now(); meChanged();
+    googlePhoto('');
     return r.username;
   }
   async function renameUsername(raw) {
@@ -275,11 +294,11 @@
     await loadProfile(u);
     return me;
   }
-  // The profile picture: "colour:icon", e.g. "1:clapper"
+  // The profile picture: "colour:icon", e.g. "1:clapper", or "g" for your Google photo (Google players only)
   async function setAvatar(av) {
     const r = await account({ action: 'av', av });
-    me.av = r.av; meChanged();
-    return r.av;
+    me.av = r.av === 'g' ? (r.photo ? 'g:' + r.photo : 'g') : r.av; meChanged();
+    return me.av;
   }
 
   // ── stats: games played and Daily streaks (kept in the account) ──
@@ -369,10 +388,17 @@
     star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
     megaphone: '<path d="M3 10v4h3l8 4V6L6 10z"/><path d="M17 9.5a3.5 3.5 0 0 1 0 5M6 14l1.2 5H9.5"/>',
   };
-  // A picture as { bg, html }: bg is the colour (null = the page picks its own), html the letter or the icon.
+  // Google photos: "g:<path>" is https://lh3.googleusercontent.com/<path>. "g" alone (a photo you may not see) is a clapperboard.
+  const PHOTO_HOST = 'https://lh3.googleusercontent.com/';
+  const PHOTO_RE = /^g:([A-Za-z0-9_\-\/=.]+)$/;
+  // A picture as { bg, html }: bg is the colour (null = the page picks its own), html the letter, the icon or the photo.
   function avatar(av, name) {
-    const m = /^(\d):([a-z]+)$/.exec(String(av || ''));
+    av = String(av || '');
+    const m = /^(\d):([a-z]+)$/.exec(av);
     const letter = esc((String(name || '?').match(/[A-Za-z0-9]/) || ['?'])[0].toUpperCase());
+    const ph = PHOTO_RE.exec(av);
+    if (ph) return { bg: '#3a3a52', html: `<img src="${PHOTO_HOST + ph[1]}" alt="" referrerpolicy="no-referrer" draggable="false" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block" onerror="this.replaceWith('${letter}')">` };
+    if (av === 'g' || av.indexOf('g:') === 0) return { bg: '#3a3a52', html: `<svg viewBox="0 0 24 24" class="av-ic" style="width:56%;height:56%;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round">${AV_ICONS.clapper}</svg>` };
     if (!m || !AV_COLORS[+m[1]]) return { bg: null, html: letter };
     const icon = AV_ICONS[m[2]];
     return { bg: AV_COLORS[+m[1]], html: icon ? `<svg viewBox="0 0 24 24" class="av-ic" style="width:56%;height:56%;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round">${icon}</svg>` : letter };
@@ -427,7 +453,8 @@
     const p = (await db.ref('users/' + uid).get()).val();
     if (!p || !p.username) return null;
     const st = p.pub && p.pub.st, alive = st && (st.last === dayKey() || st.last === dayKey(Date.now() - DAYMS));
-    return { uid, username: p.username, av: p.av || '', google: !!p.google, createdAt: p.createdAt || 0,
+    const av = p.av === 'g' ? await photoAv(uid) : (p.av || '');
+    return { uid, username: p.username, av, google: !!p.google, createdAt: p.createdAt || 0,
              streak: alive ? st.cur : 0, best: (st && st.best) || 0, games: (p.pub && p.pub.gp) || 0 };
   }
 
@@ -482,7 +509,7 @@
       let p = null; try { p = (await db.ref('users/' + uid).get()).val(); } catch (e) { p = null; }
       if (!p || !p.username) return null;
       const dd = p.pub && p.pub.dd;
-      return { uid, username: p.username, av: p.av || '', p: dd && dd.k === today ? (dd.p || {}) : {} };
+      return { uid, username: p.username, av: p.av === 'g' ? await photoAv(uid) : (p.av || ''), p: dd && dd.k === today ? (dd.p || {}) : {} };
     }));
     return rows.filter(Boolean);
   }
@@ -589,7 +616,7 @@
   function setName() { return getName(); }   // names are changed only from Profile now
   function needName() { if (!me.username) throw fail('no_username'); return me.username; }
   // what a room keeps about you: your username and your picture
-  function seatOf(name) { const p = { name, online: true, joinedAt: TS() }; if (me.av) p.av = me.av; return p; }
+  function seatOf(name) { const p = { name, online: true, joinedAt: TS() }; if (me.av && me.av.length <= 200) p.av = me.av; return p; }
 
   // ── the room this tab is in ──────────────────────────────────
   let code = null, room = null, roomRef = null, connRef = null, privRef = null, priv = null;
