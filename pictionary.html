@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#0a0a0f">
 <title>Pictionary · Cinefied</title>
+<script src="core/analytics.js?v=1.0.0"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -669,18 +670,17 @@
       howto: HOWTO,
       id: 'pictionary', name: 'Pictionary', shelf: 'Play together', color: 'var(--purple)', glyph: 'P', referee: true,
       pitch: 'One draws a Telugu movie, everyone else races to guess it.',
-      facts: ['3 to 8 players', 'Each on own phone', '~15 min'],
+      facts: ['2 to 8 players', 'Each on own phone', '~20 min'],
       rules: ['On your turn, pick one of three movies: easy, medium or hard. Harder ones are worth more.',
               'Draw it. No letters or numbers!',
               'Everyone else types guesses. The faster you guess, the more points you get. Letters appear as time runs out.',
               'The drawer scores for every player who guesses it. Everyone draws once each round.'],
-      min: 3, max: 8,
+      min: 2, max: 8,
       settings: [
-        { key: 'time', label: 'Time per turn', options: [60, 80, 100], default: 80, show: v => v + 's', summary: v => `${v}s turns` },
         { key: 'rounds', label: 'Rounds', options: [1, 2, 3], default: 2, summary: v => `${v} round${Number(v) === 1 ? '' : 's'}` },
       ],
     },
-    gameNames: { pictionary: 'Pictionary', imposter: 'Imposter', tictactoe: 'Tic Tac Toe', cluepool: 'Clue Pool', tierd: "Tier'd" },
+    gameNames: { pictionary: 'Pictionary', imposter: 'Imposter', tictactoe: 'Tic Tac Toe', clueclash: 'Clue Clash', tierd: "Tier'd" },
     onStart: v => { shown = null; game.classList.add('on'); fitViewport(); onRoom(v); },
     onUpdate: v => onRoom(v),
     onLobby: () => { V = null; shown = null; code = null; stopDrawing(); closeLeave(); game.classList.remove('on'); },
