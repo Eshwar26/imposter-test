@@ -38,6 +38,7 @@
     loading.catch(() => { loading = null; });
     return loading;
   }
+  window.CinefiedCore = core;   // the Daily page uses it for friends' results
   const later = fn => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 2500 }) : setTimeout(fn, 1200));
 
   // ── games played ──
