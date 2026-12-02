@@ -1,5 +1,5 @@
 /* ════════════════════════════════════════════════════════════════
-   Cinefied core · v0.5.0
+   Cinefied core · v0.6.0
    Everything every multiplayer game needs, written once:
    sign-in and your account (guest or Google, your username),
    rooms, joining, online/offline, rejoining after a refresh,
@@ -13,7 +13,7 @@
 (function (global) {
   'use strict';
 
-  const VERSION = '0.5.0';
+  const VERSION = '0.6.0';
   const REGION = 'asia-southeast1';   // where the cloud functions run
 
   const CONFIG = {
@@ -428,7 +428,47 @@
     if (!p || !p.username) return null;
     const st = p.pub && p.pub.st, alive = st && (st.last === dayKey() || st.last === dayKey(Date.now() - DAYMS));
     return { uid, username: p.username, av: p.av || '', google: !!p.google, createdAt: p.createdAt || 0,
-             streak: alive ? st.cur : 0, games: (p.pub && p.pub.gp) || 0 };
+             streak: alive ? st.cur : 0, best: (st && st.best) || 0, games: (p.pub && p.pub.gp) || 0 };
+  }
+
+  // ═════════════ STREAK TITLES ═════════════
+  // A title comes from the best-ever Daily streak (worked out by the server, so it can't be faked) and is kept for good.
+  // Change names or days here; every page reads this one list.
+  const TITLES = [
+    { d: 10, n: 'Cult Fan', c: 'var(--blue,#5b8fff)' },
+    { d: 50, n: 'FDFS Batch', c: 'var(--accent2,#ff8c42)' },
+    { d: 100, n: 'Veera Abhimani', c: 'var(--purple,#c084fc)' },
+    { d: 150, n: 'TFI Banisa', c: 'var(--accent,#ff3f3f)', top: true },
+  ];
+  const titleOf = best => { let t = null; TITLES.forEach(x => { if ((best || 0) >= x.d) t = x; }); return t; };
+  const nextTitle = best => TITLES.find(x => (best || 0) < x.d) || null;
+  function titleCSS() {
+    if (document.getElementById('cf-title-css')) return;
+    const st = document.createElement('style'); st.id = 'cf-title-css';
+    st.textContent = `.cf-tb{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px 4px 8px;font-family:var(--display,'Bebas Neue',sans-serif);font-weight:400;font-size:14px;letter-spacing:1.6px;line-height:1;
+        color:var(--tc);border:1px solid color-mix(in srgb,var(--tc) 55%,transparent);background:color-mix(in srgb,var(--tc) 12%,transparent);white-space:nowrap;vertical-align:middle}
+      .cf-tb svg{width:12px;height:12px;fill:currentColor;flex:none}
+      .cf-tb.sm{font-size:11.5px;padding:3px 8px 3px 6px;letter-spacing:1.2px}.cf-tb.sm svg{width:10px;height:10px}
+      .cf-tb.top{background:linear-gradient(90deg,color-mix(in srgb,var(--accent,#ff3f3f) 22%,transparent),color-mix(in srgb,var(--accent2,#ff8c42) 18%,transparent));border-color:color-mix(in srgb,var(--accent,#ff3f3f) 70%,transparent)}
+      .seat .cf-tb{max-width:100%;white-space:normal;text-align:center;justify-content:center;font-size:10.5px;letter-spacing:1px;padding:3px 8px;line-height:1.1}
+      .seat .cf-tb svg{display:none}`;
+    document.head.appendChild(st);
+  }
+  // The badge for a best streak (or a title), '' when there is no title yet. size 'sm' for lists and seats.
+  function titleHTML(t, size) {
+    if (typeof t === 'number') t = titleOf(t);
+    if (!t) return '';
+    titleCSS();
+    return `<span class="cf-tb${size === 'sm' ? ' sm' : ''}${t.top ? ' top' : ''}" style="--tc:${t.c}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z"/></svg>${esc(t.n.toUpperCase())}</span>`;
+  }
+  // Any player's best-ever streak, read once per page
+  const bestCache = {};
+  function bestOf(uid) {
+    if (!bestCache[uid]) {
+      bestCache[uid] = init().then(() => db.ref(`users/${uid}/pub/st/best`).get()).then(s => Number(s.val()) || 0)
+        .catch(() => { delete bestCache[uid]; return 0; });
+    }
+    return bestCache[uid];
   }
 
   // Watch your friends, requests and sent requests. cb gets
@@ -754,6 +794,8 @@
     AV_COLORS, AV_ICONS, avatar,
     // friends
     friendsCall, searchPlayers, playerCard, watchFriends, alerts, gameName, pageOf: PAGE_OF,
+    // streak titles
+    TITLES, titleOf, nextTitle, titleHTML, bestOf,
     // rooms
     createRoom, joinRoom, resume, leave, kick, updateSettings, setPhase, updateMe, referee, txnState,
     onChange, message, esc, sid,
