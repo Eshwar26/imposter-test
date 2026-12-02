@@ -1,5 +1,5 @@
 /* ════════════════════════════════════════════════════════════════
-   Cinefied shared game screens · v0.6.0
+   Cinefied shared game screens · v0.7.0
    The entry page, the code pad and the waiting room, drawn once
    for every multiplayer game. A game page calls:
 
@@ -333,7 +333,7 @@ ${G.howto && global.CinefiedHowTo
       const seat = e.target.closest('[data-uid]');
       if (seat && last && last.isLeader && seat.dataset.uid !== last.me) {
         picked = last.players.find(p => C.sid(p.uid) === seat.dataset.uid); if (!picked) return;
-        $('cfPBody').innerHTML = `<span class="pfp" style="--pc:${avColor(picked.uid)}">${initial(picked.name)}</span><h3>${esc(picked.name.toUpperCase())}</h3>
+        $('cfPBody').innerHTML = `<span class="pfp" style="--pc:${pic(picked).bg}">${pic(picked).html}</span><h3>${esc(picked.name.toUpperCase())}</h3>
           <p class="sub">Remove ${esc(picked.name)} from this room?</p>
           <div class="two"><button class="btn outline" type="button" data-close>CANCEL</button><button class="btn" type="button" id="cfKick">REMOVE</button></div>`;
         return openSheet('psheet');
