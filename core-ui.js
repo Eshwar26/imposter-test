@@ -226,8 +226,10 @@ ${G.howto && global.CinefiedHowTo
       closeSheets();
     } catch (err) {
       $('cfBoxes').classList.add('err'); $('cfPadNote').className = 'padnote bad';
-      $('cfPadNote').textContent = err.code === 'other_game' && opts.gameNames && opts.gameNames[err.game]
-        ? `That code is for ${opts.gameNames[err.game]}, not ${G.name}.` : C.message(err);
+      // the other game's name: from the core's list (one place for every game), else the page's own list
+      const other = err.code === 'other_game' && err.game
+        ? ((C.gameName && C.gameName(err.game) !== err.game && C.gameName(err.game)) || (opts.gameNames && opts.gameNames[err.game])) : null;
+      $('cfPadNote').textContent = other ? `That code is for ${other}, not ${G.name}.` : C.message(err);
       setTimeout(() => { el.value = ''; padDraw(); $('cfBoxes').classList.remove('err'); }, 1100);
     } finally { busy = false; }
   }
