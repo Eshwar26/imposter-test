@@ -1,5 +1,5 @@
 /* ════════════════════════════════════════════════════════════════
-   Cinefied shared game screens · v0.5.0
+   Cinefied shared game screens · v0.6.0
    The entry page, the code pad and the waiting room, drawn once
    for every multiplayer game. A game page calls:
 
@@ -233,6 +233,19 @@ ${G.howto && global.CinefiedHowTo
   }
 
   // ── waiting room ────────────────────────────────────────────
+  // each player's streak title, read once per player (from their account, so nobody can fake one)
+  const bests = {};
+  function titlesFor(ps) {
+    if (!C.bestOf) return;
+    ps.forEach(p => {
+      if (bests[p.uid] !== undefined) return;
+      bests[p.uid] = 0;
+      C.bestOf(p.uid).then(b => {
+        bests[p.uid] = b;
+        const el = document.querySelector(`#cfSeats [data-tt="${C.sid(p.uid)}"]`); if (el) el.innerHTML = C.titleHTML(b, 'sm');
+      });
+    });
+  }
   // a setting can say when it applies: when(settings) → false hides its row and leaves it out of the summary line
   const valuesOf = room => { const o = {}; (G.settings || []).forEach(s => { o[s.key] = room.settings && room.settings[s.key] !== undefined ? room.settings[s.key] : s.default; }); return o; };
   const applies = (s, room) => !s.when || s.when(valuesOf(room));
@@ -254,8 +267,9 @@ ${G.howto && global.CinefiedHowTo
       const off = p.online === false, mine = p.uid === v.me;
       return `<button class="seat${mine ? ' me' : ''}${off ? ' off' : ''}" type="button" data-uid="${C.sid(p.uid)}"${old.has(p.uid) ? ' style="animation:none"' : ''}>
         <span class="pfp" style="--pc:${pic(p, mine).bg}">${pic(p, mine).html}${p.uid === room.leader ? ICON.crown : ''}</span>
-        ${esc(p.name)}${mine ? '<small>you</small>' : off ? '<small>offline</small>' : ''}</button>`;
+        ${esc(p.name)}${mine ? '<small>you</small>' : off ? '<small>offline</small>' : ''}<span data-tt="${C.sid(p.uid)}">${C.titleHTML ? C.titleHTML(bests[p.uid] || 0, 'sm') : ''}</span></button>`;
     }).join('');
+    titlesFor(ps);
     const need = L.min - v.online.length;
     $('cfStatus').innerHTML = need > 0 ? `<b>${v.online.length}</b> in · need ${need} more to start` : `<b>${v.online.length}</b> players in`;
     const sm = $('cfSummary');
