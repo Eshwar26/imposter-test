@@ -161,6 +161,19 @@
   .hmres small{font-size:11px;letter-spacing:2px;color:var(--muted)}
   #s-hang .gbtn{background:var(--yellow);color:var(--ct);box-shadow:none}
   [data-theme=dark] .pz[data-pz=hang]:not(.done) .st{color:#0a0a0f}
+
+  /* ── a new streak title (core/stats.js tells the page) ── */
+  .unlock{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;
+          background:radial-gradient(70% 50% at 50% 45%,color-mix(in srgb,var(--tc) 22%,transparent),transparent 70%),color-mix(in srgb,var(--bg) 96%,transparent)}
+  .unlock.on{display:flex;animation:fwd .4s both}
+  .unlock small{font-size:10.5px;letter-spacing:4px;color:var(--muted)}
+  .unlock .big{font-family:var(--display);font-size:clamp(44px,14vw,64px);letter-spacing:3px;line-height:.95;color:var(--tc);margin:14px 0 10px;animation:tpop .6s cubic-bezier(.2,1.5,.4,1) both}
+  @keyframes tpop{from{opacity:0;transform:scale(.6)}}
+  .unlock p{font-size:12px;color:var(--muted);line-height:1.6;max-width:30ch}
+  .unlock p b{color:var(--text);font-weight:500}
+  .unlock .btn{max-width:300px;margin-top:22px;background:var(--tc);color:#0a0a0f;box-shadow:none}
+  .unlock .lnk{margin-top:10px;border:0;background:none;color:var(--muted);font-family:var(--mono);font-size:11.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  @media (prefers-reduced-motion:reduce){.unlock.on,.unlock .big{animation:none}}
 </style>
 </head>
 <body class="tabs">
@@ -251,6 +264,8 @@
   </section>
 </div>
 
+<div class="unlock" id="unlock" role="dialog" aria-label="New title unlocked"></div>
+
 <div class="scrim" id="scrim"></div>
 <section class="sheet" id="rulesSheet" aria-label="How it works"><div class="grab"></div><h3>HOW IT WORKS</h3>
   <div class="rules">
@@ -274,7 +289,7 @@
 
   // ═════════════ SETTINGS ═════════════
   const LAUNCH = '2026-11-17';      // Daily #1. Set this to launch day.
-  const SITE = 'cinefied-9f6a3.web.app/daily.html';
+  const SITE = 'cinefied.in/daily.html';
 
   // ═════════════ DATA comes from data/movies.js ═════════════
   // the lists keep the same order as movies.js, so every phone builds the same puzzles for the same day
@@ -602,6 +617,20 @@
     if (t.closest('#scrim') || t.closest('[data-close]')) return closeSheet();
   });
   addEventListener('resize', () => { if ($('s-guess').classList.contains('on')) fitGuess(); });
+
+  // ═════ a new streak title ═════
+  window.addEventListener('cinefied:title', e => {
+    const t = e.detail || {}, u = $('unlock'); if (!t.n) return;
+    u.style.setProperty('--tc', t.c);
+    u.innerHTML = `<small>NEW TITLE UNLOCKED</small><div class="big">${esc(String(t.n).toUpperCase())}</div>
+      <p><b>${t.d} days in a row.</b> It now shows next to your name in rooms, on your profile and for your friends. It's yours for good.</p>
+      <button class="btn" type="button" id="unlockOk">NICE</button><button class="lnk" type="button" id="unlockAll">See every title</button>`;
+    u.classList.add('on');
+  });
+  $('unlock').addEventListener('click', e => {
+    if (e.target.closest('#unlockOk')) return $('unlock').classList.remove('on');
+    if (e.target.closest('#unlockAll')) { try { sessionStorage.setItem('cf_intro', '1'); } catch (er) {} location.href = 'index.html#titles'; }
+  });
 
   buildToday(); drawToday(); tickCountdown(); setInterval(tickCountdown, 1000);
   // opened from the home page's Daily tab with a puzzle picked (daily.html#dlg): go straight to it
