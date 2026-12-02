@@ -93,7 +93,7 @@
   .vd{display:flex;gap:3px;min-height:7px;flex-wrap:wrap;justify-content:center}
   .vd i{width:7px;height:7px;border-radius:50%;background:var(--accent2)}
   .vd.names{min-height:15px}
-  .vd.names i{width:15px;height:15px;display:grid;place-items:center;font-style:normal;font-family:var(--display);font-size:10px;color:var(--bg)}
+  .vd.names i{width:15px;height:15px;display:grid;place-items:center;font-style:normal;font-family:var(--display);font-size:10px;color:var(--bg);overflow:hidden}
   .locked .sus,.watch .sus{cursor:default}
 
   /* 3. result */
@@ -258,7 +258,12 @@
   const P = uid => V.room.players[uid];
   const nameOf = uid => (P(uid) && P(uid).name) || (st().names || {})[uid] || 'Player';
   const isMe = uid => uid === V.me;
-  const av = (uid, cls) => `<span class="pfp${cls ? ' ' + cls : ''}" style="--pc:${isMe(uid) ? 'linear-gradient(135deg,var(--accent),var(--accent2))' : UI.avColor(uid)}">${UI.initial(nameOf(uid))}</span>`;
+  // a player's picture (their photo, colour and icon, or letter), from their seat in the room
+  const pic = uid => {
+    const a = C.avatar((P(uid) || {}).av, nameOf(uid));
+    return { bg: a.bg || (isMe(uid) ? 'linear-gradient(135deg,var(--accent),var(--accent2))' : UI.avColor(uid)), html: a.html };
+  };
+  const av = (uid, cls) => { const a = pic(uid); return `<span class="pfp${cls ? ' ' + cls : ''}" style="--pc:${a.bg}">${a.html}</span>`; };
   // players this round is waiting on, in a steady order
   const active = () => V.players.map(p => p.uid).filter(u => (st().roster || {})[u] && !(st().skip || {})[u]);
   const inRound = () => active().includes(V.me);
@@ -363,7 +368,7 @@
     $('suspects').className = 'suspects' + (others.length > 4 ? ' many' : '');
     $('suspects').innerHTML = others.map(u => {
       const marks = s.votes
-        ? Object.keys(s.votes).filter(x => s.votes[x] === u).map(x => `<i style="background:${isMe(x) ? 'var(--accent2)' : UI.avColor(x)}" title="${esc(nameOf(x))}">${UI.initial(nameOf(x))}</i>`).join('')
+        ? Object.keys(s.votes).filter(x => s.votes[x] === u).map(x => `<i style="background:${pic(x).bg}" title="${esc(nameOf(x))}">${pic(x).html}</i>`).join('')
         : '<i></i>'.repeat(tally[u] || 0);
       return `<button class="sus${pick === u ? ' sel' : ''}${offline(u) ? ' off' : ''}" type="button" data-pick="${C.sid(u)}">
         ${av(u)}<span class="nm">${esc(nameOf(u))}</span><span class="vd${s.votes ? ' names' : ''}">${marks}</span></button>`;
@@ -393,8 +398,9 @@
     }
     const keep = id => ($(id).classList.contains('show') ? ' show' : '');
     $('impAv').className = 'pfp big-av imp-glow' + keep('impAv');
-    $('impAv').style.setProperty('--pc', isMe(imp) ? 'linear-gradient(135deg,var(--accent),var(--accent2))' : UI.avColor(imp));
-    $('impAv').innerHTML = UI.initial(nameOf(imp));
+    const ia = pic(imp);
+    $('impAv').style.setProperty('--pc', ia.bg);
+    if ($('impAv').dataset.h !== ia.html) { $('impAv').dataset.h = ia.html; $('impAv').innerHTML = ia.html; }
     let verdict, cls, sub;
     if (r.void) {
       verdict = 'ROUND VOID'; cls = 'void';
