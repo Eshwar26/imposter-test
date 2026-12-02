@@ -1103,7 +1103,8 @@
     const fs = FST.friends.slice().sort((a, b) => a.username < b.username ? -1 : 1);
     const online = fs.filter(f => f.on && !f.game), playing = fs.filter(f => f.on && f.game), offline = fs.filter(f => !f.on).sort((a, b) => (b.at || 0) - (a.at || 0));
     const row = f => {
-      const st = f.on && f.game ? `<small class="fplay">${f.phase === 'waiting' ? 'In ' + esc(C.gameName(f.game)) + ' room' : 'Playing ' + esc(C.gameName(f.game))}</small>` : f.on ? '<small>Online</small>' : `<small>Last seen ${ago(f.at)}</small>`;
+      const sk = f.streak ? ` · ${f.streak} day streak` : '';
+      const st = f.on && f.game ? `<small class="fplay">${f.phase === 'waiting' ? 'In ' + esc(C.gameName(f.game)) + ' room' : 'Playing ' + esc(C.gameName(f.game))}${sk}</small>` : f.on ? `<small>Online${sk}</small>` : `<small>Last seen ${ago(f.at)}${sk}</small>`;
       const act = f.on && f.game ? (f.phase === 'waiting' ? (asked[f.uid] ? '<button class="mb done" disabled>ASKED</button>' : `<button class="mb ask" data-ask="${f.uid}">ASK TO JOIN</button>`) : '<span class="live" aria-hidden="true"></span>')
         : f.on ? `<button class="mb" data-invite="${f.uid}">INVITE</button>` : '';
       return `<div class="frow${f.on ? '' : ' off'}" data-fmenu="${f.uid}">${pfHTML(f.av, f.username, f.uid, f.on)}<div class="grow"><b>@${esc(f.username)}${C.titleHTML(f.best || 0, 'sm')}</b>${st}</div>${act}</div>`;
