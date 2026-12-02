@@ -162,6 +162,13 @@
   #s-hang .gbtn{background:var(--yellow);color:var(--ct);box-shadow:none}
   [data-theme=dark] .pz[data-pz=hang]:not(.done) .st{color:#0a0a0f}
 
+  /* ── next streak title, under the streak (needs the core, so it shows a moment after the page opens) ── */
+  .ntl{display:block;width:100%;margin-top:clamp(8px,1.4dvh,12px);padding-top:clamp(8px,1.4dvh,12px);border:0;border-top:1px solid var(--border);background:none;color:var(--text);text-align:left;cursor:pointer;font-family:var(--mono)}
+  .ntl .r{display:flex;align-items:center;gap:8px;font-size:10px;letter-spacing:2px;color:var(--muted)}
+  .ntl .r b{margin-left:auto;font-weight:500;color:var(--text);letter-spacing:1px;font-size:10.5px;white-space:nowrap}
+  .ntl .trk{height:4px;border-radius:2px;background:var(--surface2);margin-top:8px;overflow:hidden}
+  .ntl .trk i{display:block;height:100%;border-radius:2px;background:var(--tc)}
+
   /* ── a new streak title (core/stats.js tells the page) ── */
   .unlock{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;
           background:radial-gradient(70% 50% at 50% 45%,color-mix(in srgb,var(--tc) 22%,transparent),transparent 70%),color-mix(in srgb,var(--bg) 96%,transparent)}
@@ -201,6 +208,7 @@
       <div class="streak">
         <div class="s"><span class="n" id="sAll">0</span><span class="t"><b>DAY STREAK</b>Play any puzzle each day to keep it going</span></div>
         <div class="marks" id="marks"></div>
+        <button class="ntl" type="button" id="ntl" hidden aria-label="Streak titles"></button>
       </div>
       <div class="list" id="list"></div>
       <div class="foot"><button class="btn outline" type="button" id="shareBtn" disabled>SHARE TODAY</button></div>
@@ -415,7 +423,27 @@
         ${wide ? `<span class="g">${p.g}</span>${tx}${st}` : `<span class="row"><span class="g">${p.g}</span>${st}</span>${tx}`}</button>`;
     }).join('');
     $('shareBtn').disabled = !doneN;
+    drawNext();
   }
+  // ── the next streak title: your best streak (this phone, or the account's if higher) decides what you have,
+  //    today's streak decides how far off the next one is ──
+  let serverBest = 0;
+  function localBest() {
+    const ks = Object.keys(S.days).filter(k => PUZ.some(p => finished(k, p.id))).sort();
+    let best = 0, run = 0, prev = null;
+    ks.forEach(k => { const n = dayNum(k); run = prev !== null && n === prev + 1 ? run + 1 : 1; best = Math.max(best, run); prev = n; });
+    return best;
+  }
+  function drawNext() {
+    const C = window.Cinefied, b = $('ntl');
+    if (!C || !C.titleOf || !C.nextTitle) return;
+    const cur = streakAll(), best = Math.max(localBest(), serverBest, cur), t = C.titleOf(best), nx = C.nextTitle(best);
+    b.hidden = false; b.style.setProperty('--tc', (nx || t).c);
+    b.innerHTML = nx
+      ? `<span class="r">NEXT TITLE ${C.titleHTML(nx, 'sm')}<b>${nx.d - cur} more ${nx.d - cur === 1 ? 'day' : 'days'}</b></span><span class="trk"><i style="width:${Math.min(100, Math.round(cur / nx.d * 100))}%"></i></span>`
+      : `<span class="r">EVERY TITLE UNLOCKED ${C.titleHTML(t, 'sm')}</span>`;
+  }
+  window.addEventListener('cinefied:best', e => { serverBest = Math.max(serverBest, (e.detail && e.detail.best) || 0); drawNext(); });
   function tickCountdown() {
     if (!forced && dayKey() !== TODAY) { TODAY = dayKey(); buildToday(); show('s-today'); drawToday(); }
     const now = Date.now() + IST, left = 864e5 - (now % 864e5);
@@ -631,6 +659,7 @@
     if (e.target.closest('#unlockOk')) return $('unlock').classList.remove('on');
     if (e.target.closest('#unlockAll')) { try { sessionStorage.setItem('cf_intro', '1'); } catch (er) {} location.href = 'index.html#titles'; }
   });
+  $('ntl').addEventListener('click', () => { try { sessionStorage.setItem('cf_intro', '1'); } catch (er) {} location.href = 'index.html#titles'; });
 
   buildToday(); drawToday(); tickCountdown(); setInterval(tickCountdown, 1000);
   // opened from the home page's Daily tab with a puzzle picked (daily.html#dlg): go straight to it
