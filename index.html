@@ -1002,7 +1002,7 @@
   // ── share your profile ──
   $('shareMe').addEventListener('click', async () => {
     if (!ME.username) return;
-    const text = `Add me on Cinefied: @${ME.username}\nhttps://cinefied-9f6a3.web.app`;
+    const text = `Add me on Cinefied: @${ME.username}\nhttps://cinefied.in`;
     if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
     try { await navigator.clipboard.writeText(text); say('Copied. Paste it anywhere'); } catch (e) { say('@' + ME.username); }
   });
