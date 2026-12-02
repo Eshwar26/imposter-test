@@ -275,8 +275,9 @@
   const leaderName = () => { const L = V.room.players[V.room.leader]; return L ? L.name : 'the leader'; };
   function drawTop() {
     const ps = V.players.filter(p => p.online !== false);
-    const faces = ps.slice(0, 4).map(p => `<span class="pfp" style="--pc:${p.uid === V.me ? 'linear-gradient(135deg,var(--accent),var(--accent2))' : UI.avColor(p.uid)}">${UI.initial(p.name)}</span>`).join('');
-    $('who').innerHTML = $('who2').innerHTML = faces;
+    // each player's picture (their photo, colour and icon, or letter)
+    const faces = ps.slice(0, 4).map(p => { const a = C.avatar(p.av, p.name); return `<span class="pfp" style="--pc:${a.bg || (p.uid === V.me ? 'linear-gradient(135deg,var(--accent),var(--accent2))' : UI.avColor(p.uid))}">${a.html}</span>`; }).join('');
+    if ($('who').dataset.h !== faces) { $('who').dataset.h = faces; $('who').innerHTML = $('who2').innerHTML = faces; }
     $('code').textContent = $('code2').textContent = code || '';
     $('finishBtn').hidden = !V.isLeader;
     $('exitNote').textContent = V.isLeader
