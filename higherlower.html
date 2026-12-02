@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0f">
 <title>Higher or Lower · Cinefied</title>
+<script src="core/analytics.js?v=1.0.0"></script>
+<script src="core/stats.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -20,12 +22,19 @@
   .gs.on{display:flex;animation:fwd .42s cubic-bezier(.2,.7,.2,1) both}
   .wrap{flex:1;min-height:0;display:flex;flex-direction:column;max-width:460px;width:100%;margin:0 auto}
   .go{background:var(--c);box-shadow:0 10px 26px color-mix(in srgb,var(--c) 35%,transparent)}
-  .loop{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:clamp(12px,2.4dvh,20px)}
-  .loop span{font-size:10.5px;letter-spacing:1px;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:6px 10px;display:inline-flex;gap:6px;align-items:center}
-  .loop span b{font-family:var(--display);font-weight:400;font-size:14px;color:var(--c)}
-  .loop i{font-style:normal;color:var(--muted);font-size:12px}
-  .bestline{margin-top:clamp(12px,2.4dvh,20px);font-size:11px;letter-spacing:2px;color:var(--muted)}
-  .bestline b{font-family:var(--display);font-weight:400;font-size:24px;letter-spacing:1px;color:var(--text);margin-left:6px;vertical-align:-3px}
+  /* your bests and the leaderboard button */
+  .bests{display:flex;gap:10px;margin-top:clamp(12px,2.4dvh,20px);position:relative}
+  .bests div{flex:1;border-radius:14px;border:1px solid var(--border);background:var(--surface);padding:10px 12px}
+  .bests b{display:block;font-family:var(--display);font-weight:400;font-size:28px;line-height:1}
+  .bests small{font-size:10px;color:var(--muted)}
+  .lbtn{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;border-radius:16px;border:1px solid color-mix(in srgb,var(--c) 40%,var(--border));
+        background:color-mix(in srgb,var(--c) 8%,var(--surface));padding:12px 14px;color:var(--text);font-family:var(--mono);text-align:left;cursor:pointer;position:relative}
+  .lbtn .ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 18%,var(--surface));color:var(--c);flex:none}
+  .lbtn .ic svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .lbtn .tx{flex:1;min-width:0;font-size:11.5px;line-height:1.45}
+  .lbtn .tx b{display:block;font-family:var(--display);font-weight:400;font-size:17px;letter-spacing:1.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lbtn .tx small{display:block;color:var(--muted);font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chev{color:var(--muted);font-size:18px;flex:none}
 
   /* playing */
   #s-play{background:radial-gradient(70% 45% at 20% 8%,color-mix(in srgb,var(--c) 11%,transparent),transparent 70%),radial-gradient(50% 45% at 85% 92%,color-mix(in srgb,var(--accent) 8%,transparent),transparent 70%),var(--bg)}
@@ -64,15 +73,50 @@
   .m.wrong .val,.m.wrong .tag{color:var(--accent)} .m.wrong .tag{opacity:1}
   .m.lose{opacity:.7}
 
-  /* run over */
+  /* game over */
   .over{position:absolute;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:24px;
         background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px)}
   .over.on{display:flex;animation:fwd .45s cubic-bezier(.2,.7,.2,1) both}
   .over small{font-size:11px;letter-spacing:3px;color:var(--muted)}
   .over .big{font-family:var(--display);font-weight:400;font-size:clamp(110px,min(34vw,24dvh),180px);line-height:.9;color:var(--c)}
-  .over .msg{font-size:12px;color:var(--muted);min-height:1.2em}
-  .over .msg.new{color:var(--green)}
+  .over .ox{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:calc(16px + env(safe-area-inset-left,0px))}
+  .over .newb{font-family:var(--display);font-size:16px;letter-spacing:2px;color:var(--yellow);min-height:1.2em}
+  .over .newb.dim{font-family:var(--mono);font-size:12px;letter-spacing:0;color:var(--muted)}
+  .rankc{margin-top:10px;display:flex;align-items:center;gap:14px;border-radius:16px;border:1px solid color-mix(in srgb,var(--c) 40%,var(--border));
+         background:color-mix(in srgb,var(--c) 8%,var(--surface));padding:12px 16px;width:min(320px,100%);text-align:left;cursor:pointer;color:var(--text);font-family:var(--mono)}
+  .rankc .r{font-family:var(--display);font-size:42px;line-height:.9;color:var(--c);flex:none}
+  .rankc .r span{font-size:.45em;color:var(--muted)}
+  .rankc .tx{flex:1;min-width:0;font-size:11.5px;line-height:1.5}
+  .rankc .tx b{font-weight:500}
+  .rankc .tx small{display:block;color:var(--muted);font-size:10.5px;letter-spacing:0;margin-top:2px}
+  .rankc.wait{cursor:default}
+  .rankc.wait .tx{color:var(--muted);animation:blink 1.2s ease-in-out infinite}
+  .rankc.off{cursor:default;border-color:var(--border);background:var(--surface)}
+  @keyframes blink{50%{opacity:.45}}
   .over .acts{display:flex;flex-direction:column;gap:10px;width:min(320px,100%);margin-top:clamp(14px,3dvh,26px)}
+
+  /* this week's leaderboard */
+  #s-board{background:radial-gradient(70% 45% at 20% 8%,color-mix(in srgb,var(--c) 11%,transparent),transparent 70%),var(--bg)}
+  .lh{display:flex;align-items:flex-end;justify-content:space-between;margin:6px 0 10px;flex:none}
+  .lh h2{font-family:var(--display);font-weight:400;font-size:34px;letter-spacing:2.5px;line-height:.9}
+  .lh small{font-size:10px;letter-spacing:2px;color:var(--muted);text-align:right;line-height:1.6}
+  .lh small b{color:var(--text);font-weight:500;font-variant-numeric:tabular-nums}
+  #boardBody{flex:1;min-height:0;display:flex;flex-direction:column}
+  .list{flex:1 1 auto;min-height:0;overflow-y:auto;margin-top:6px;background:var(--surface);border:1px solid var(--border);border-radius:16px}
+  .row{display:flex;align-items:center;gap:12px;padding:10px 14px}
+  .row + .row{border-top:1px solid var(--border)}
+  .row .rk{font-family:var(--display);font-size:18px;color:var(--muted);width:24px;text-align:right;flex:none}
+  .row.top .rk{color:var(--yellow)}
+  .pf{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-size:16px;color:#fff;background:var(--pc);flex:none}
+  .row .n{flex:1;min-width:0;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .s{font-family:var(--display);font-size:22px;line-height:1;font-variant-numeric:tabular-nums}
+  .row.me{background:color-mix(in srgb,var(--c) 10%,var(--surface))}
+  .row.me .rk{color:var(--c)}
+  .pin{flex:none;margin-top:8px;border-radius:16px;border:1px solid color-mix(in srgb,var(--c) 45%,var(--border))}
+  .pin .row{border-radius:15px}
+  .foot{flex:none;font-size:10.5px;color:var(--muted);text-align:center;margin-top:10px;line-height:1.5}
+  .soon{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;color:var(--muted);font-size:11.5px;line-height:1.6;padding:20px}
+  .soon b{font-family:var(--display);font-weight:400;font-size:24px;letter-spacing:2px;color:var(--text)}
 </style>
 </head>
 <body>
@@ -88,9 +132,10 @@
         <div class="glyph" aria-hidden="true">H</div>
         <div class="kind"><i></i>Solo</div>
         <h1>HIGHER OR LOWER</h1>
-        <p>Two movies, one stat. Tap the one that wins. One wrong tap ends the run.</p>
-        <div class="loop"><span><b>1</b>RELEASE YEAR</span><span><b>2</b>IMDb RATING</span><span><b>3</b>SONGS</span><span><b>4</b>RUNTIME</span><i>then repeat</i></div>
-        <div class="bestline">YOUR BEST <b id="homeBest">0</b></div>
+        <p>Two movies, one stat. Tap the one that wins. One wrong tap ends the game.</p>
+        <div class="bests"><div><b id="wkBest">0</b><small>Your best this week</small></div><div><b id="homeBest">0</b><small>Your best ever</small></div></div>
+        <button class="lbtn" type="button" data-board><span class="ic"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span>
+          <span class="tx"><b>THIS WEEK'S LEADERBOARD</b><span id="lbLine">Loading…</span><small id="lbTop"></small></span><span class="chev">›</span></button>
       </div>
       <button class="btn go" type="button" id="startBtn">START</button>
     </div>
@@ -107,10 +152,21 @@
     <div class="q" id="q"><small id="qs"></small><h2 id="qh"></h2></div>
     <div class="pair" id="pair"></div>
     <div class="over" id="over">
-      <small>YOUR SCORE</small>
+      <button class="icon-btn ox" type="button" id="quitBtn" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <small>GAME OVER</small>
       <div class="big" id="fs">0</div>
-      <div class="msg" id="fm"></div>
-      <div class="acts"><button class="btn go" type="button" id="againBtn">PLAY AGAIN</button><button class="btn outline" type="button" id="quitBtn">STOP</button></div>
+      <span class="newb" id="newb"></span>
+      <button class="rankc" type="button" id="rankc" data-board></button>
+      <div class="acts"><button class="btn go" type="button" id="againBtn">PLAY AGAIN</button><button class="btn outline" type="button" data-board>LEADERBOARD</button></div>
+    </div>
+  </section>
+
+  <!-- 3. THIS WEEK'S LEADERBOARD -->
+  <section class="gs" id="s-board">
+    <div class="wrap">
+      <div class="bar"><button class="icon-btn" type="button" id="boardBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><span></span></div>
+      <div class="lh"><h2>THIS WEEK</h2><small>NEW WEEK IN<br><b id="cd">–</b></small></div>
+      <div id="boardBody"></div>
     </div>
   </section>
 </div>
@@ -120,32 +176,24 @@
   <div class="rules">
     <div class="rule"><b>1</b><span>Two movies appear with a question, like "Which came out later?"</span></div>
     <div class="rule"><b>2</b><span>Tap the movie that wins. Both numbers show, green for the right one.</span></div>
-    <div class="rule"><b>3</b><span>The stat changes every round: release year, rating, songs, runtime, then again. One wrong tap ends the run. Beat your best.</span></div>
+    <div class="rule"><b>3</b><span>The stat changes every round: release year, rating, songs, runtime, then again. One wrong tap ends the game.</span></div>
+    <div class="rule"><b>4</b><span>Your best score of the week goes on this week's leaderboard. It starts fresh every Monday at midnight, India time.</span></div>
   </div>
   <button class="btn outline" type="button" data-close>GOT IT</button>
 </section>
 
 <script src="data/movies.js?v=1.0.0"></script>
-<script src="core/pick.js?v=1.0.0"></script>
+<script src="core/holrun.js?v=1.0.0"></script>
 <script>
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const PK = CinefiedPick;
+  const H = CinefiedHol;
 
-  // ═════════════ MOVIES come from data/movies.js: every movie with a year and all three stats ═════════════
-  // y = release year · r = IMDb rating · s = number of songs · t = runtime in minutes
-  const MOVIES = PK.movies().filter(m => m.year > 0 && m.stats && m.stats.imdb > 0 && m.stats.songs > 0 && m.stats.runtime > 0)
-    .map(m => ({ n: m.title, y: m.year, r: m.stats.imdb, s: m.stats.songs, t: m.stats.runtime }));
-
-  // The loop. "ok" = how far apart the two values must be, so no round is a coin flip.
-  const STATS = [
-    {k:'y', q:'Which came out LATER?',        lab:'Release year',  fmt:v => String(v),                 ok:(a,b) => Math.abs(a-b) >= 2},
-    {k:'r', q:'Which is rated HIGHER?',       lab:'IMDb rating',   fmt:v => v.toFixed(1) + ' ★',       ok:(a,b) => Math.abs(a-b) >= .6},
-    {k:'s', q:'Which has MORE songs?',         lab:'Number of songs', fmt:v => v + ' songs', ok:(a,b) => Math.abs(a-b) >= 2},
-    {k:'t', q:'Which is LONGER?',             lab:'Runtime',       fmt:v => v + ' min',                ok:(a,b) => Math.abs(a-b) >= 12}
-  ];
+  // ═════════════ MOVIES and the rounds come from core/holrun.js, the same file the server checks runs with ═════════════
+  const MOVIES = H.list(self.CinefiedMovies), SIG = H.sig(MOVIES), STATS = H.STATS;
+  const REGION = 'asia-southeast1';
 
   // ── theme: follows the phone unless the player chose one in Profile ──
   const sysDark = matchMedia('(prefers-color-scheme: dark)');
@@ -157,27 +205,86 @@
   }
   theme(); sysDark.addEventListener('change', theme);
 
-  let round = 0, score = 0, cur = null, lock = false, runSeen = new Set(), timer = null;
+  let round = 0, score = 0, cur = null, lock = false, timer = null;
+  let next = null, taps = [], run = null;   // run = { seed, ranked } for the game being played
   const bestGet = () => { try { return parseInt(localStorage.getItem('cf_hol_best')) || 0; } catch (e) { return 0; } };
   const bestSet = v => { try { localStorage.setItem('cf_hol_best', v); } catch (e) {} };
   function show(id) { document.querySelectorAll('#game .gs').forEach(s => s.classList.toggle('on', s.id === id)); }
   $('homeBest').textContent = bestGet();
 
-  // a movie shows up at most once per run while there are fresh ones left
-  function pickPair(st) {
-    const rnd = () => MOVIES[Math.floor(Math.random() * MOVIES.length)];
-    for (let i = 0; i < 800; i++) {
-      const a = rnd(), b = rnd();
-      if (a === b || !st.ok(a[st.k], b[st.k])) continue;
-      if (runSeen.has(a.n) || runSeen.has(b.n)) continue;
-      return [a, b];
-    }
-    for (let i = 0; i < 400; i++) {   // fallback: allow repeats
-      const a = rnd(), b = rnd();
-      if (a !== b && st.ok(a[st.k], b[st.k])) return [a, b];
-    }
-    return null;
+  // ═════════════ the server: sign-in comes from core/stats.js, which loads the core only when needed ═════════════
+  let C = null, ready = null, fetching = null, board = null, boardAt = 0;
+  const core = () => (window.CinefiedCore ? window.CinefiedCore() : Promise.reject(new Error('no core'))).then(c => (C = c));
+  const hol = data => core().then(() => firebase.app().functions(REGION).httpsCallable('hol')(data)).then(r => (r && r.data) || {});
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  // a run is fetched before START is tapped, so the game starts at once. Only one run is live per player:
+  // a new one is fetched only when no game is being played.
+  function prefetch() {
+    if (fetching || ready) return fetching;
+    fetching = hol({ action: 'start' })
+      .then(r => { if (r.ok && r.sig === SIG) ready = { seed: r.seed, got: Date.now() }; })
+      .catch(() => {})
+      .finally(() => { fetching = null; });
+    return fetching;
   }
+  const fresh = () => ready && Date.now() - ready.got < 10 * 3600 * 1000;
+
+  // ═════════════ this week's leaderboard ═════════════
+  const nameOf = (uid, e) => (C && uid === C.me.uid ? 'You' : (e.n ? '@' + e.n : 'Guest'));
+  function order(b) {
+    return Object.keys(b || {}).filter(u => b[u] && b[u].s > 0)
+      .sort((x, y) => (b[y].s - b[x].s) || (b[x].at - b[y].at)).map(u => Object.assign({ uid: u }, b[u]));
+  }
+  async function loadBoard(force) {
+    await core();
+    if (!force && board && Date.now() - boardAt < 20000) return board;
+    const snap = await firebase.database().ref('hol/w/' + H.weekKey(Date.now())).get();
+    board = order(snap.val()); boardAt = Date.now();
+    return board;
+  }
+  function mine(list) { const i = list.findIndex(e => C && e.uid === C.me.uid); return i < 0 ? null : { i, e: list[i] }; }
+  function drawHome(list) {
+    const m = mine(list), top = list[0];
+    $('wkBest').textContent = m ? m.e.s : 0;
+    $('lbLine').innerHTML = !list.length ? 'Nobody has played this week yet'
+      : m ? `You're <b style="display:inline;font-family:var(--mono);font-size:11.5px;letter-spacing:0">#${m.i + 1}</b> of ${list.length}`
+      : `Not on it yet · ${list.length} player${list.length === 1 ? '' : 's'}`;
+    $('lbTop').textContent = !list.length ? 'Be the first this week' : `Top this week: ${nameOf(top.uid, top)}, ${top.s}`;
+  }
+  async function refreshHome() {
+    try {
+      const list = await loadBoard(true); drawHome(list);
+      const ever = (await firebase.database().ref('hol/me/' + C.me.uid + '/best').get()).val() || 0;
+      if (ever > bestGet()) bestSet(ever);
+      $('homeBest').textContent = bestGet();
+    } catch (e) { $('lbLine').textContent = 'Could not load. Tap to try again'; $('lbTop').textContent = ''; }
+  }
+  function avatarHTML(e) {
+    const a = C && C.avatar ? C.avatar(e.av, e.n || '?') : { bg: null, html: esc((e.n || '?')[0].toUpperCase()) };
+    return `<span class="pf" style="--pc:${a.bg || 'var(--c)'}">${a.html}</span>`;
+  }
+  const row = (e, i) => `<div class="row${i === 0 ? ' top' : ''}${C && e.uid === C.me.uid ? ' me' : ''}"><span class="rk">${i + 1}</span>${avatarHTML(e)}<span class="n">${esc(nameOf(e.uid, e))}</span><span class="s">${e.s}</span></div>`;
+  async function openBoard(from) {
+    boardFrom = from; show('s-board'); tick(); clearInterval(cdTimer); cdTimer = setInterval(tick, 1000);
+    if (!board) $('boardBody').innerHTML = '<div class="soon">Loading…</div>';
+    let list;
+    try { list = await loadBoard(); } catch (e) { $('boardBody').innerHTML = '<div class="soon"><b>NO CONNECTION</b>Check your internet and try again.</div>'; return; }
+    if (!list.length) { $('boardBody').innerHTML = '<div class="soon"><b>NO SCORES YET</b>Be the first on this week\'s board.</div>'; return; }
+    const m = mine(list);
+    $('boardBody').innerHTML = `<div class="list">${list.slice(0, 20).map(row).join('')}</div>` +
+      (m && m.i >= 20 ? `<div class="pin">${row(m.e, m.i)}</div>` : '') +
+      `<p class="foot">${list.length} player${list.length === 1 ? '' : 's'} this week · your best score counts · ties go to whoever got there first</p>`;
+  }
+  let boardFrom = 's-home', cdTimer = null;
+  function tick() {
+    if (!$('s-board').classList.contains('on')) { clearInterval(cdTimer); return; }
+    const left = Math.max(0, H.weekEnds(Date.now()) - Date.now()), p = n => String(n).padStart(2, '0');
+    const d = Math.floor(left / 864e5), h = Math.floor(left / 36e5) % 24, mi = Math.floor(left / 6e4) % 60, se = Math.floor(left / 1e3) % 60;
+    $('cd').textContent = (d ? d + 'D ' : '') + p(h) + ':' + p(mi) + ':' + p(se);
+    if (left === 0) { board = null; clearInterval(cdTimer); setTimeout(() => openBoard(boardFrom), 1500); }
+  }
+
+  // ═════════════ the game ═════════════
   // the key word of the question in colour: "Which came out LATER?" → LATER in blue
   const qHTML = q => esc(q).replace(/\b([A-Z]{3,})\b/, '<em>$1</em>');
   function fitNames() {
@@ -187,14 +294,22 @@
       while ((n.scrollWidth > n.clientWidth + 1 || n.offsetHeight > box.clientHeight * .5) && fs > 18) { fs -= 2; n.style.fontSize = fs + 'px'; }
     });
   }
-  function startRun() {
+  let starting = false;
+  async function startRun() {
+    if (starting) return; starting = true;
     clearTimeout(timer);
-    round = 0; score = 0; runSeen = new Set(); $('over').classList.remove('on');
+    // wait a moment for the run if it's still on its way (a slow first call); otherwise play without counting
+    if (!fresh() && fetching) { $('startBtn').textContent = 'LOADING…'; await Promise.race([fetching, sleep(3000)]); $('startBtn').textContent = 'START'; }
+    if (fresh()) { run = { seed: ready.seed, ranked: true }; ready = null; }
+    else run = { seed: 1 + Math.floor(Math.random() * 2147483646), ranked: false };
+    next = H.run(MOVIES, run.seed); taps = [];
+    round = 0; score = 0; $('over').classList.remove('on');
     $('best').textContent = bestGet(); $('sc').textContent = '0'; show('s-play'); nextRound();
+    starting = false;
   }
   function nextRound() {
-    const st = STATS[round % STATS.length], pr = pickPair(st); if (!pr) return endRun();
-    cur = { st, pr }; lock = false; pr.forEach(m => runSeen.add(m.n));
+    const p = next(round); if (!p) return endRun();
+    cur = p; lock = false; const { st, pr } = p;
     $('qs').textContent = 'ROUND ' + (round + 1) + ' · ' + st.lab.toUpperCase();
     $('qh').innerHTML = qHTML(st.q);
     const q = $('q'); q.classList.remove('in'); void q.offsetWidth; q.classList.add('in');
@@ -203,7 +318,8 @@
   }
   function tap(i) {
     if (lock || !cur) return; lock = true;
-    const { st, pr } = cur, win = pr[0][st.k] > pr[1][st.k] ? 0 : 1, good = i === win;
+    const win = H.winner(cur), good = i === win;
+    taps.push(i);
     document.querySelectorAll('#pair .m').forEach((e, k) => {
       e.classList.add('rev', 'off'); e.classList.add(k === win ? 'win' : (k === i ? 'wrong' : 'lose'));
       e.querySelector('.tag').textContent = k === win ? 'WINS' : (k === i ? 'YOUR PICK' : '');
@@ -214,12 +330,44 @@
       round++; timer = setTimeout(nextRound, 1500);
     } else timer = setTimeout(endRun, 1700);
   }
+
+  // ═════════════ GAME OVER ═════════════
+  const rc = (cls, html) => { const r = $('rankc'); r.className = 'rankc' + (cls ? ' ' + cls : ''); r.innerHTML = html; };
+  const tapSee = ' · tap to see the board';
   function endRun() {
-    const b = bestGet(); let msg = 'Best: ' + b, isNew = false;
-    if (score > b) { bestSet(score); isNew = true; msg = b ? 'New best! (was ' + b + ')' : 'First score saved'; }
-    $('fs').textContent = score; $('fm').textContent = msg; $('fm').classList.toggle('new', isNew);
+    const b = bestGet(), newEver = score > b;
+    if (newEver) bestSet(score);
+    $('fs').textContent = score;
     $('best').textContent = Math.max(b, score); $('homeBest').textContent = Math.max(b, score);
+    const nb = $('newb'); nb.className = 'newb'; nb.textContent = newEver && b ? 'NEW BEST EVER' : '';
     $('over').classList.add('on');
+    const played = run; run = null;
+    if (!played || !played.ranked) {
+      rc('off', '<span class="tx"><b>Not counted this time</b><small>You were offline when this game started</small></span>');
+      prefetch(); return;
+    }
+    rc('wait', '<span class="tx">Checking your score…</span>');
+    hol({ action: 'finish', seed: played.seed, sig: SIG, taps })
+      .then(r => {
+        if (!r.ok) {
+          rc('off', r.error === 'data' ? '<span class="tx"><b>Not counted this time</b><small>The movie list changed. Refresh the page.</small></span>'
+                                       : '<span class="tx"><b>Not counted this time</b><small>This game could not be checked</small></span>');
+          return;
+        }
+        if (r.ever > bestGet()) bestSet(r.ever);
+        $('homeBest').textContent = bestGet();
+        nb.textContent = newEver && b ? 'NEW BEST EVER' : r.newWeek ? 'NEW BEST THIS WEEK' : '';
+        if (!nb.textContent && r.week) { nb.className = 'newb dim'; nb.textContent = 'Your best this week: ' + r.week; }
+        board = null;
+        if (!r.rank) { rc('', '<span class="r">–</span><span class="tx"><b>Not on this week\'s board yet</b><small>Get one right to get on it' + tapSee + '</small></span><span class="chev">›</span>'); return; }
+        const up = r.newWeek && r.prev > r.rank ? r.prev - r.rank : 0;
+        const line = up ? `Up ${up} place${up === 1 ? '' : 's'} this week` : r.newWeek && !r.prev ? 'You\'re on this week\'s board' : r.rank === 1 ? 'Top of the board this week' : 'Your place this week';
+        const need = r.above ? r.above.s + 1 - r.week : 0;
+        const sub = r.rank === 1 ? 'Nobody has beaten you yet' : `${need} more to pass ${r.above.n ? '@' + r.above.n : 'a guest'}`;
+        rc('', `<span class="r">#${r.rank}<span>/${r.total}</span></span><span class="tx"><b>${esc(line)}</b><small>${esc(sub)}${tapSee}</small></span><span class="chev">›</span>`);
+      })
+      .catch(() => rc('off', '<span class="tx"><b>Not counted this time</b><small>Could not reach the server</small></span>'))
+      .finally(() => { prefetch(); refreshHome(); });
   }
   addEventListener('resize', () => { if ($('s-play').classList.contains('on')) fitNames(); });
 
@@ -228,11 +376,24 @@
     const t = e.target;
     const m = t.closest('#pair .m'); if (m) return tap(+m.dataset.i);
     if (t.closest('#startBtn') || t.closest('#againBtn')) return startRun();
-    if (t.closest('#stopBtn') || t.closest('#quitBtn')) { clearTimeout(timer); return show('s-home'); }
+    if (t.closest('[data-board]')) {
+      if (t.closest('.rankc') && /wait|off/.test($('rankc').className)) return;
+      return openBoard($('s-play').classList.contains('on') ? 's-play' : 's-home');
+    }
+    if (t.closest('#boardBack')) { clearInterval(cdTimer); show(boardFrom); if (boardFrom === 's-home') refreshHome(); return; }
+    if (t.closest('#stopBtn') || t.closest('#quitBtn')) {
+      clearTimeout(timer);
+      if (run) { run = null; ready = null; prefetch(); }   // a game left halfway is not counted
+      show('s-home'); return;
+    }
     if (t.closest('#homeBtn')) return void history.back();
     if (t.closest('[data-rules]')) { $('rulesSheet').classList.add('open'); $('scrim').classList.add('open'); return; }
     if (t.closest('#scrim') || t.closest('[data-close]')) return closeSheet();
   });
+
+  // get ready: this week's board on the game page, and a run waiting for START
+  const later = fn => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 600));
+  later(() => { prefetch(); refreshHome(); });
 })();
 </script>
 </body>
