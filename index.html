@@ -5,6 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0f">
 <title>Cinefied</title>
+<meta name="description" content="Play Telugu cinema party games with your squad. Free, right in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cinefied">
+<meta property="og:title" content="Cinefied · Telugu cinema party games">
+<meta property="og:description" content="Play Telugu cinema party games with your squad. Free, right in your browser.">
+<meta property="og:image" content="https://cinefied.in/og/og-cinefied.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icons/favicon.ico" sizes="48x48">
+<link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/core/wide.css">
+<meta name="theme-color" content="#0a0a0f">
 <script src="core/analytics.js?v=1.0.0"></script>
 <!-- opened as index.html#friends / #profile / #titles (from the Daily page): don't draw Home first -->
 <script>if (/^#(friends|profile|titles)$/.test(location.hash)) document.documentElement.classList.add('to-tab');</script>
@@ -932,9 +947,15 @@
     $('pk').classList.add('on');
   }
   function hidePick(){ $('pk').classList.remove('on'); $('pkIn').blur(); }
+  // came from a shared room link before having a username: once they have one, go straight back into that room
+  function goNext(){
+    let next = null; try { next = sessionStorage.getItem('cf_next'); sessionStorage.removeItem('cf_next'); } catch (e) {}
+    if (next && ME.username && /^\/[a-z]+(\.html)?\?join=[A-Z0-9]{6}$/.test(next)) { location.replace(next); return true; }
+    return false;
+  }
   $('pkGo').addEventListener('click', async () => {
     const b = $('pkGo'); b.classList.add('busy'); b.textContent = 'SAVING…';
-    try { const u = await C.claimUsername($('pkIn').value); hidePick(); say('Welcome, @' + u); }
+    try { const u = await C.claimUsername($('pkIn').value); if (goNext()) return; hidePick(); say('Welcome, @' + u); }
     catch (e) { pkBox.set('bad', C.message(e), false); }
     finally { b.classList.remove('busy'); b.textContent = "LET'S GO"; }
   });
@@ -943,7 +964,7 @@
       const r = await C.linkGoogle();
       if (r.redirecting) return;
       drawDaily();
-      if (ME.username) { hidePick(); say('Welcome back, @' + ME.username); }
+      if (ME.username) { if (goNext()) return; hidePick(); say('Welcome back, @' + ME.username); }
       else showPickAgain();
     } catch (e) { if (e.code !== 'popup_closed') say(C.message(e)); }
   });
@@ -1207,7 +1228,7 @@
   C.init().then(async () => {
     const r = await C.afterRedirect().catch(() => null);   // back from a Google sign-in page
     if (r && r.found) openSheet('sh-found');
-    if (!ME.username) showPick();
+    if (!ME.username) showPick(); else if (goNext()) return;
     if (ME.username && await C.pullDaily().catch(() => false)) drawDaily();   // a new phone: Daily history comes back
     friendsMode();
     C.alerts({ say, openFriends: () => showTab('friends') });
@@ -1363,5 +1384,6 @@
     if (cur === 'home') { drawBar(); schedule(); }
   });
 </script>
+<script src="/core/swipe.js"></script>
 </body>
 </html>
