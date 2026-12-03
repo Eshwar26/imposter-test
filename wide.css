@@ -1,0 +1,19 @@
+/* Cinefied — soft glow on laptops and iPads.
+   Phones: nothing changes. Wider screens: soft red/orange light fills the
+   empty space on both sides of the 460px app column. The column itself stays plain. */
+@media (min-width: 560px) {
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(40% 55% at 12% 20%, color-mix(in srgb, var(--accent, #ff3f3f) 22%, transparent), transparent 70%),
+      radial-gradient(35% 50% at 88% 80%, color-mix(in srgb, var(--accent2, #ff8c42) 18%, transparent), transparent 70%),
+      radial-gradient(30% 40% at 85% 15%, color-mix(in srgb, var(--blue, #5b8fff) 10%, transparent), transparent 70%);
+    /* keep the middle 460px (the app) clear, with a soft edge */
+    -webkit-mask: linear-gradient(to right, #000 calc(50% - 250px), transparent calc(50% - 230px), transparent calc(50% + 230px), #000 calc(50% + 250px));
+            mask: linear-gradient(to right, #000 calc(50% - 250px), transparent calc(50% - 230px), transparent calc(50% + 230px), #000 calc(50% + 250px));
+  }
+}
