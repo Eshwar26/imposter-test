@@ -1,5 +1,5 @@
 /* ════════════════════════════════════════════════════════════════
-   Cinefied shared game screens · v0.7.0
+   Cinefied shared game screens · v0.7.1
    The entry page, the code pad and the waiting room, drawn once
    for every multiplayer game. A game page calls:
 
@@ -363,8 +363,10 @@ ${G.howto && global.CinefiedHowTo
     $('cfBack').addEventListener('click', () => opts.onBack ? opts.onBack() : goHome());
     $('cfCopy').addEventListener('click', async () => { const c = $('cfCode').textContent; try { await navigator.clipboard.writeText(c); say('Code copied'); } catch (e) { say('Code: ' + c); } });
     const share = async () => {
-      const c = $('cfCode').textContent, text = `Join my ${G.name} room on Cinefied. Code: ${c}`;
-      if (navigator.share) { try { await navigator.share({ text }); } catch (e) {} }
+      // a link that opens this game and joins the room straight away (new players pick a username first)
+      const c = $('cfCode').textContent, link = location.origin + location.pathname + '?join=' + c;
+      const text = `Join my ${G.name} room on Cinefied\n${link}\nCode: ${c}`;
+      if (navigator.share) { try { await navigator.share({ title: `Join my ${G.name} room`, text }); } catch (e) {} }
       else { try { await navigator.clipboard.writeText(text); say('Invite message copied'); } catch (e) { say(text); } }
     };
     $('cfShare').addEventListener('click', share);
@@ -381,7 +383,11 @@ ${G.howto && global.CinefiedHowTo
     try {
       await C.init();
       // no username yet (e.g. a game link opened before the app): pick one on the home page first
-      if (!C.me.username) { location.replace('index.html'); return; }
+      if (!C.me.username) {
+        // remember the room link, so the home page brings them straight back here after they pick a name
+        if (location.search) { try { sessionStorage.setItem('cf_next', location.pathname + location.search); } catch (e) {} }
+        location.replace('index.html'); return;
+      }
       drawMe();
       if (C.alerts) C.alerts({ say });
       // from an invite or "let in": ?join=CODE. From the Friends tab's Invite: ?invite=UID (make a room, invite them)
