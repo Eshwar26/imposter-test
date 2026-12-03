@@ -1,0 +1,28 @@
+Make 10 link-preview images (Open Graph cards) for my party game website Cinefied. Each image is 1200 × 630 px, JPG. They show up when a room invite link is pasted in WhatsApp, Instagram or Telegram.
+
+Shared look, the same on every card:
+
+• Background: very dark navy-black #0a0a0f, flat with a very faint vignette. No gradients or glow, and keep it clean and understated.
+• Fonts: Bebas Neue for all big text and DM Mono for small text.
+• Top left: a small clapperboard icon (the Cinefied logo) in white and red, with "CINEFIED" in Bebas Neue next to it, white, about 44 px, wide letter spacing.
+• Top line, small: "YOU'RE INVITED · JOIN MY ROOM" in DM Mono, about 26 px, muted grey-violet #7070a0, letter spacing 4 px.
+• Centre left, very large: the game's name in Bebas Neue, white #e8e8f0, about 180–200 px tall. Shrink it if the name is long so it stays on one line with generous margins.
+• Under the name: a thin 6 px bar about 120 px wide in the game's accent colour (listed below).
+• Bottom left: a solid red #ff3f3f pill button with "TAP TO JOIN" in white Bebas Neue, about 40 px, with rounded corners.
+• Keep about 70 px of padding on all sides. Keep everything important inside the centre 1000 × 520 area, because WhatsApp crops the edges.
+• No emojis, no photos of actors, and no green anywhere.
+
+The cards (filename · game name on the card · accent colour):
+
+1. og-cinefied.jpg: the home page card. Replace the top line with "TELUGU CINEMA PARTY GAMES", put "CINEFIED" as the big text, and make the button say "PLAY NOW". Accent: red #ff3f3f.
+2. og-imposter.jpg: IMPOSTER · red #ff3f3f
+3. og-tierd.jpg: TIER'D · orange #ff8c42
+4. og-pictionary.jpg: PICTIONARY · purple #c084fc
+5. og-likely.jpg: WHO'S MORE LIKELY · blue #5b8fff
+6. og-wavelength.jpg: WAVELENGTH · (use the colour from wavelength.html)
+7. og-blindspot.jpg: OUT OF SIGHT · blue (use the colour from blindspot.html)
+8. og-clueclash.jpg: CLUE CLASH, with a small subtitle "GUESS IT FIRST" under the name in DM Mono · red #ff3f3f
+9. og-tictactoe.jpg: TIC TAC TOE · (use the colour from tictactoe.html)
+10. og-lines.jpg: LINES · blue (use the colour from lines.html)
+
+Build all 10 in one HTML page using canvas, with a "Download all" button that saves each one as a JPG with these exact filenames. Load Bebas Neue and DM Mono from Google Fonts, and wait for them to load before drawing.
