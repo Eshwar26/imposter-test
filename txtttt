@@ -1,0 +1,40 @@
+**The issue**
+
+When you open the Daily tab, the How it works sheet and the new-title popup come out wrong:
+- the sheet slides up behind the tab bar, and its GOT IT button is below the screen
+- the dark background doesn't cover the CINEFIED top bar
+- the new-title popup is shifted down the same way
+
+**Why it happens**
+
+1. Every tab slides in when you open it. The page adds a class (`from-right` or `from-left`) that plays a short slide.
+2. After the slide ends, that class stays on the tab.
+3. In Chrome, an element that still has a slide on it becomes a frame for everything inside it.
+4. The sheet and the popup are meant to sit on the whole screen. Because they're inside the Daily tab, they get placed inside that frame instead. The tab is as tall as all its content, so "the bottom" means the bottom of the tab, which is below the screen. The frame also stays under the tab bar, so the tab bar draws on top of the sheet.
+
+It's like a sticker meant for the window that ends up stuck on a picture frame hanging in front of it. Because the slide was left on, the tab became that frame.
+
+Puzzles were fine because your `daily.js` already clears the slide when a puzzle opens. Nothing cleared it for the sheet or the popup.
+
+**The fix**
+
+Remove the slide class as soon as the slide finishes. Then the tab is no longer a frame, and the sheet and popup sit on the whole screen again.
+
+```js
+v.addEventListener('animationend', function done(e){
+  if (e.target !== v) return;                                  // only the tab's own slide, not animations inside it
+  v.removeEventListener('animationend', done);                 // do this once
+  if (v.classList.contains('on')) v.className = 'view on';     // remove the slide, keep the tab shown
+});
+```
+
+- **`animationend`** fires the moment the slide finishes.
+- **`e.target !== v`**: cards inside the tab have their own little animations, and those must not trigger this.
+- **`contains('on')`**: if you've already swiped to another tab, it leaves things alone.
+
+**Where:** only in `index.html`, inside `showTab()`, directly under:
+```js
+    v.className = 'view on ' + (reduceMotion ? '' : dir);
+```
+
+The slide itself still plays the same; it just isn't left on afterwards. I tested it: before the fix, the sheet's bottom was 94px below the screen; after it, the sheet sits exactly at the bottom and the dark background covers the whole screen.
