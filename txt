@@ -1,70 +1,8 @@
-Make 10 share-preview images for my game Cinefied, EXACTLY as described. Do not change the design, text, sizes or colours.
+step 1 all of those are done
+We will do step 2 later before launch
 
-HOW TO MAKE THEM
-1. Save the HTML template below as tpl.html.
-2. Open it in a headless browser (Python Playwright, Chromium) with a viewport of exactly 1200 x 630.
-   For each card, open tpl.html with the 4 text values as URL query parameters k, n, s, p
-   (URL-encode them), wait 250 ms, take a screenshot of the full 1200 x 630 page.
-3. Convert each screenshot to JPEG, quality 86, optimize=True (Pillow), and name it as listed.
-4. Give me all 10 JPG files.
+i don't like a thing when we swipe through pages
+when we swipe from home to daily it is not smooth like we can see the loading
+and same about daily to friends it loads
 
-FONTS
-The template uses two fonts:
- - Display font "D" = Anton (Anton-Regular.ttf)
- - Mono font "M" = Anonymous Pro Bold (AnonymousPro-Bold.ttf)
-If those exact file paths don't exist on your machine, find where Anton and Anonymous Pro are installed
-(for example with: fc-list | grep -i -E "anton|anonymous") and change the two url(...) paths. Keep the same fonts.
-
-THE 10 CARDS  (file name | k | n | s | p)
-og-imposter.jpg   | YOU'RE INVITED · JOIN MY ROOM | Imposter          | Telugu cinema party games with friends | TAP TO JOIN
-og-tierd.jpg      | YOU'RE INVITED · JOIN MY ROOM | Tier'd            | Telugu cinema party games with friends | TAP TO JOIN
-og-pictionary.jpg | YOU'RE INVITED · JOIN MY ROOM | Pictionary        | Telugu cinema party games with friends | TAP TO JOIN
-og-likely.jpg     | YOU'RE INVITED · JOIN MY ROOM | Who's More Likely | Telugu cinema party games with friends | TAP TO JOIN
-og-wavelength.jpg | YOU'RE INVITED · JOIN MY ROOM | Wavelength        | Telugu cinema party games with friends | TAP TO JOIN
-og-cluepool.jpg   | YOU'RE INVITED · JOIN MY ROOM | Clue Pool         | Telugu cinema party games with friends | TAP TO JOIN
-og-blindspot.jpg  | YOU'RE INVITED · JOIN MY ROOM | Blindspot         | Telugu cinema party games with friends | TAP TO JOIN
-og-tictactoe.jpg  | YOU'RE INVITED · JOIN MY ROOM | Tic Tac Toe       | Telugu cinema party games with friends | TAP TO JOIN
-og-lines.jpg      | YOU'RE INVITED · JOIN MY ROOM | Lines             | Telugu cinema party games with friends | TAP TO JOIN
-og-cinefied.jpg   | TELUGU CINEMA PARTY GAMES     | Cinefied          | Play with your squad. Free, right in your browser. | PLAY NOW
-
-(For any new room game later, use the same row as Imposter with its name in n, file og-<page name>.jpg.)
-
-WHAT EACH CARD LOOKS LIKE (so you can check the result)
-- 1200 x 630, near-black background #0a0a0f, a soft red glow in the top-right and a faint orange glow bottom-left.
-- Top-left: a small clapperboard icon (white/black striped arm tilted up, striped top bar, dark body with one red line
-  between two grey lines), and next to it the word CINEFIED with "CINE" in off-white #e8e8f0 and "FIED" in red #ff3f3f.
-- Middle-left: a small orange (#ff8c42) spaced-out line (k), under it the game name (n) huge, in capitals,
-  off-white, Anton font (shrinks automatically if it's too long to fit), under that a grey (#9a9ab8) line (s).
-- Bottom-left: "BY AFTERHOUR CLUB" in small spaced grey (#7070a0) letters.
-- Bottom-right: a red (#ff3f3f) rounded pill button with white text (p).
-- No emojis anywhere.
-
-THE TEMPLATE (save exactly as tpl.html)
-<!DOCTYPE html><html><head><meta charset="utf-8"><style>
-@font-face{font-family:D;src:url(file:///usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf)}
-@font-face{font-family:M;src:url(file:///usr/share/fonts/truetype/google-fonts/ofl/anonymouspro/AnonymousPro-Bold.ttf)}
-*{margin:0;padding:0;box-sizing:border-box}
-body{width:1200px;height:630px;background:#0a0a0f;color:#e8e8f0;font-family:M,monospace;overflow:hidden;position:relative}
-.glow{position:absolute;inset:0;background:radial-gradient(60% 75% at 82% 20%, rgba(255,63,63,.30), transparent 65%),radial-gradient(45% 60% at 10% 100%, rgba(255,140,66,.16), transparent 70%)}
-.wrap{position:absolute;inset:0;padding:70px 80px;display:flex;flex-direction:column;justify-content:space-between}
-.top{display:flex;align-items:center;gap:22px}
-.icon{width:86px}
-.arm,.tb{height:15px;border:2px solid #141418;border-radius:3px;background:repeating-linear-gradient(-55deg,#f2f2f2 0 9px,#141418 9px 18px)}
-.arm{transform-origin:3px 13px;transform:rotate(-22deg)} .tb{margin-top:2px}
-.bd{height:52px;background:#1b1b20;border:2px solid #2c2c36;border-radius:0 0 5px 5px;display:grid;place-items:center}
-.bd b{width:42px;height:4px;background:#ff3f3f;border-radius:2px;box-shadow:0 10px 0 #3a3a46,0 -10px 0 #3a3a46}
-.brand{font-family:D;font-size:46px;letter-spacing:6px;line-height:1} .brand span{color:#ff3f3f}
-.kick{font-size:26px;letter-spacing:8px;color:#ff8c42;margin-bottom:10px}
-.name{font-family:D;font-size:160px;line-height:.92;letter-spacing:4px;text-transform:uppercase;white-space:nowrap}
-.sub{font-size:28px;letter-spacing:3px;color:#9a9ab8;margin-top:18px}
-.foot{display:flex;justify-content:space-between;align-items:flex-end;font-size:20px;letter-spacing:5px;color:#7070a0}
-.pill{font-family:D;font-size:30px;letter-spacing:4px;color:#fff;background:#ff3f3f;border-radius:999px;padding:12px 34px 10px}
-</style></head><body><div class="glow"></div><div class="wrap">
-<div class="top"><div class="icon"><div class="arm"></div><div class="tb"></div><div class="bd"><b></b></div></div><div class="brand">CINE<span>FIED</span></div></div>
-<div><p class="kick" id="k"></p><div class="name" id="n"></div><p class="sub" id="s"></p></div>
-<div class="foot"><span>BY AFTERHOUR CLUB</span><span class="pill" id="p"></span></div>
-</div><script>
-const q=new URLSearchParams(location.search);
-k.textContent=q.get('k'); n.textContent=q.get('n'); s.textContent=q.get('s'); p.textContent=q.get('p');
-const el=n; let fs=160; while(el.scrollWidth>1040 && fs>60){fs-=6; el.style.fontSize=fs+'px';}
-</script></body></html>
+like why do we have the issue with daily page
