@@ -1,0 +1,5 @@
+v.addEventListener('animationend', function done(e){
+  if (e.target !== v) return;                    // ignore animations on things inside the tab
+  v.removeEventListener('animationend', done);   // run only once
+  if (v.classList.contains('on')) v.className = 'view on';   // slide finished: remove it
+});
